@@ -19,7 +19,10 @@ test.beforeEach(async ({ page }) => {
 
 for (const [name, selector] of sections) {
   test(`section ${name}`, async ({ page }) => {
-    await expect(page.locator(selector)).toHaveScreenshot(`${name}.png`);
+    const section = page.locator(selector);
+    // Scroll to a whole-pixel offset ourselves: Playwright's own scroll can stop at different fractional offsets.
+    await section.evaluate((el) => window.scrollTo(0, Math.round(el.getBoundingClientRect().top + window.scrollY)));
+    await expect(section).toHaveScreenshot(`${name}.png`);
   });
 }
 
