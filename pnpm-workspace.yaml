@@ -1,6 +1,5 @@
 allowBuilds:
   '@parcel/watcher': false
   core-js-pure: false
-  esbuild: false
 minimumReleaseAgeExclude:
   - vite@8.4.3

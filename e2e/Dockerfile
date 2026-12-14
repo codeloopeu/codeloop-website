@@ -7,7 +7,7 @@ WORKDIR /app
 RUN npm install -g pnpm@12.27.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
-COPY vite.config.js postcss.config.js ./
+COPY vite.config.js ./
 COPY lib lib
 COPY src src
 RUN pnpm build

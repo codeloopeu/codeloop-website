@@ -13,6 +13,8 @@ export default defineConfig({
     }
   },
   css: {
+    // Lightning CSS adds vendor prefixes for the build target and minifies; no PostCSS.
+    transformer: 'lightningcss',
     preprocessorOptions: {
       scss: {
         // The SCSS still uses @import, global Sass functions and darken/lighten; migrate to @use separately.
@@ -22,7 +24,6 @@ export default defineConfig({
   },
   build: {
     outDir: '../dist',
-    cssMinify: 'esbuild',
     emptyOutDir: true
   },
   server: {
