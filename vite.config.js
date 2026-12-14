@@ -15,8 +15,8 @@ export default defineConfig({
   css: {
     preprocessorOptions: {
       scss: {
-        // Bootstrap still uses @import and global Sass functions; migrate together with Bootstrap 6.
-        silenceDeprecations: ['import', 'global-builtin', 'color-functions', 'if-function', 'slash-div']
+        // The SCSS still uses @import, global Sass functions and darken/lighten; migrate to @use separately.
+        silenceDeprecations: ['import', 'global-builtin', 'color-functions']
       }
     }
   },
