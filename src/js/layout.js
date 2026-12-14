@@ -130,12 +130,3 @@ export function raiseInputLabel() {
     });
   });
 }
-
-export function loadLazyImgs() {
-  $$('img').forEach((img) => {
-    if (img.getAttribute('data-src') && !img.getAttribute('data-loaded')) {
-      img.src = img.getAttribute('data-src');
-      img.setAttribute('data-loaded', 'true');
-    }
-  });
-}
