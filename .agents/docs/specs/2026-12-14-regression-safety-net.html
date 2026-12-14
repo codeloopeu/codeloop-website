@@ -46,7 +46,7 @@
     <h3>Repo</h3>
     <ul>
       <li>The repo is public, default branch <code>master</code>. No <code>.github/</code>. <cite><code>gh api repos/codeloopeu/codeloop-website</code></cite></li>
-      <li><code>src/api/helpers/.user.ini</code> and <code>src/db/changelog/liquibase.properties</code> are tracked in git and look like real database credentials (values not checked here). The <code>.githooks/pre-commit</code> hook blocks new commits of such files but does not remove existing ones. <cite><code>git ls-files</code>, <code>.githooks/pre-commit</code></cite></li>
+      <li><code>src/api/helpers/.user.ini</code> and <code>src/db/changelog/liquibase.properties</code> are tracked in git with the real database host, port, name and user, but the password is a placeholder (<code>'&lt;PASSWORD&gt;'</code> and <code>&lt;PASSWORD&gt;</code>) in the current version and in the whole history; the real password lives only on the server. The <code>.githooks/pre-commit</code> hook blocks new commits of such files. <cite><code>git ls-files</code>, <code>git log -p</code>, <code>.githooks/pre-commit</code></cite></li>
       <li>The bawiarenka repo is not reachable through <code>gh api</code> from this session (404), so its Dependabot config and workflows were not checked. <cite><code>gh api repos/codeloopeu/bawiarenka/contents</code></cite></li>
     </ul>
   </section>
@@ -58,7 +58,7 @@
       <li>Dependabot (separate spec). The CI workflow with the tests is part of this spec (<a href="#D12">D12</a>).</li>
       <li>Automatic FTP deployment (separate spec).</li>
       <li>Tests of the PHP backend and database writes: the tests only check what the page sends.</li>
-      <li>Removing the database credentials from git and rotating them (a separate matter, important before automatic deployment).</li>
+      <li>Removing the database connection files from git (they hold no password, only the host, port, name and user).</li>
       <li>Changes to the site code, e.g. switching the API URLs to relative ones.</li>
     </ul>
   </section>
