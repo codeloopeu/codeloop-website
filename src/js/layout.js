@@ -1,4 +1,4 @@
-import { $$, siblings, innerWidth, outerHeight } from 'js/dom';
+import { $$, innerWidth, outerHeight } from 'js/dom';
 
 const menuParts = () => $$('.c-nav__menu, .c-nav__menu-toggle');
 
@@ -93,30 +93,4 @@ export function setupBanner() {
 
 export function hideMsgSentInfo(parentForm) {
   $$('.js-msgSent, .js-msgNotSent', parentForm).forEach((info) => info.classList.remove('show'));
-}
-
-export function raiseInputLabel() {
-  $$('.js-validate').forEach((input) => {
-    const labels = siblings(input, '.c-form__label');
-
-    input.addEventListener('focus', () => {
-      labels.forEach((label) => {
-        label.classList.add('c-form__label--raised');
-        label.style.color = 'rgb(62, 63, 58)';
-      });
-      if (input.matches('textarea')) {
-        input.classList.add('c-form__textarea--filled');
-      }
-    });
-
-    input.addEventListener('focusout', () => {
-      labels.forEach((label) => {
-        label.style.color = 'rgb(62, 63, 58)';
-      });
-      if (input.value.length === 0) {
-        labels.forEach((label) => label.classList.remove('c-form__label--raised'));
-        input.classList.remove('c-form__textarea--filled');
-      }
-    });
-  });
 }

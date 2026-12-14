@@ -27,6 +27,22 @@ test.describe('desktop', () => {
     await expect(slides.nth(1)).not.toHaveClass(/c-slider__slide--active/);
   });
 
+  test('form label rises on focus and stays raised while the field has a value', async ({ page }) => {
+    await openSite(page);
+    const label = page.locator('label[for="contact-form-name"]');
+    const input = page.locator('#contact-form-name');
+
+    await expect(label).not.toHaveCSS('bottom', '0px');
+    await input.focus();
+    await expect(label).toHaveCSS('bottom', '0px');
+    await input.fill('Jan');
+    await input.blur();
+    await expect(label).toHaveCSS('bottom', '0px');
+    await input.fill('');
+    await input.blur();
+    await expect(label).not.toHaveCSS('bottom', '0px');
+  });
+
   test('empty form shows validation errors and sends nothing', async ({ page, api }) => {
     await openSite(page);
 

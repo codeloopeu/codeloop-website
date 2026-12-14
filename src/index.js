@@ -1,5 +1,5 @@
 import { onReady } from 'js/dom';
-import { toggleMobileMenu, hideMobileMenuForDesktop, hideMobileMenuOnClick, setupBanner, raiseInputLabel } from 'js/layout';
+import { toggleMobileMenu, hideMobileMenuForDesktop, hideMobileMenuOnClick, setupBanner } from 'js/layout';
 import debounce from 'js/debounce';
 import { setActiveNavLinks, activateSlideOnClick, sendTrackingDataOnServiceSlideChange, sendTrackingDataOnTestimonySlideChange } from 'js/slides';
 import { sendMessage } from 'js/api';
@@ -16,7 +16,6 @@ onReady(() => {
   setActiveNavLinks();
   activateSlideOnClick();
   sendMessage();
-  raiseInputLabel();
   hideCookieInfoOnClick();
   setupBanner();
   dotsMovement();

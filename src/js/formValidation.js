@@ -62,7 +62,7 @@ export function showMsgNotSentInfo(form) {
 export function resetInputsValidation(form) {
   $$('.js-valid', form).forEach((input) => {
     input.classList.add('js-validate');
-    input.classList.remove('js-valid', 'js-invalid', 'c-form__label--raised', 'c-form__textarea--filled');
+    input.classList.remove('js-valid', 'js-invalid');
     const handler = validationHandlers.get(input);
     if (handler) {
       validationEvents.forEach((type) => input.removeEventListener(type, handler));
