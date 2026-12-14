@@ -84,5 +84,5 @@ When a test fails, open `e2e/playwright-report/index.html`: for screenshots it s
 e2e/run.sh --update-snapshots
 ```
 
-The baselines come from the pre-upgrade build. Every step of the technology upgrade must pass without updating them. GitHub Actions runs the same script on every pull request and push to `master` (`.github/workflows/e2e.yml`).
+The baselines come from the pre-upgrade build. Every step of the technology upgrade must pass without updating them. GitHub Actions runs the same script on every pull request and push to `main` (`.github/workflows/e2e.yml`).
 
