@@ -1,0 +1,48 @@
+version: 2
+
+# Weekly; minor and patch updates grouped per ecosystem, majors as separate PRs.
+# Releases younger than 3 days are skipped, so they pass the pnpm minimum release age.
+# Green PRs merge by themselves (.github/workflows/dependabot-auto-merge.yml).
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /e2e
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directory: /e2e
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # The tag follows @playwright/test from e2e/package.json (e2e/run.sh).
+      - dependency-name: mcr.microsoft.com/playwright

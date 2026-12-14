@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="html-spec" content="1">
+  <title>Dependabot with auto-merge after green tests</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <script defer src="assets/global-components.js"></script>
+  <script defer src="assets/local-components.js"></script>
+</head>
+<body>
+<main>
+
+  <spec-header date="2026-12-14" status="implemented">
+    <h1>Dependabot with auto-merge after green tests</h1>
+    <p>Dependabot keeps the dependencies current, and its pull requests merge by themselves once the E2E check passes.</p>
+  </spec-header>
+
+  <section id="context">
+    <h2>Context</h2>
+    <p>After the dependency upgrade the site builds with pnpm, Vite and Node 26, and the E2E safety net checks the build, the content and screenshots on every pull request. The next step is to keep the dependencies current without manual work: Dependabot opens the updates, and an update that passes the safety net merges by itself, as in the jira-tempo repo.</p>
+  </section>
+
+  <section id="facts">
+    <h2>Facts</h2>
+    <h3>Reference</h3>
+    <ul>
+      <li>jira-tempo enables auto-merge on every Dependabot PR: a <code>pull_request</code> workflow, only for <code>dependabot[bot]</code>, runs <code>gh pr merge --auto --squash</code> with <code>GITHUB_TOKEN</code> and <code>contents: write</code>, <code>pull-requests: write</code>. <cite><code>michalkowol/jira-tempo/.github/workflows/dependabot-auto-merge.yml</code></cite></li>
+      <li>jira-tempo's Dependabot checks gradle and github-actions daily, without groups. <cite><code>michalkowol/jira-tempo/.github/dependabot.yml</code></cite></li>
+    </ul>
+    <h3>This repo</h3>
+    <ul>
+      <li><code>main</code> is protected and requires the <code>e2e</code> status check for non-admins, so auto-merge waits for it. <cite><code>gh api repos/codeloopeu/codeloop-website/branches/main</code></cite></li>
+      <li>The <code>e2e</code> job runs <code>pnpm lint</code>, then <code>e2e/run.sh</code>: Docker build, PHP lint, Playwright tests and screenshots. <cite><code>.github/workflows/e2e.yml</code></cite></li>
+      <li>There is no <code>.github/dependabot.yml</code>; the only workflow is <code>e2e.yml</code>. <cite><code>.github/</code></cite></li>
+      <li>23 Dependabot PRs (#63-#90, 2020-2022) are open, all for <code>npm_and_yarn</code>. <cite><code>gh pr list --author app/dependabot</code></cite></li>
+      <li>PRs are merged with squash (#97, #98). <cite><code>git log origin/main</code></cite></li>
+      <li>The "Allow auto-merge" repository setting cannot be read without admin rights; it must be on for <code>gh pr merge --auto</code>. <cite><code>gh api repos/codeloopeu/codeloop-website</code> returns <code>null</code></cite></li>
+      <li>Package ecosystems: npm with pnpm in <code>/</code> and in <code>/e2e</code> (separate workspace), GitHub Actions, Docker images <code>node:26</code>, <code>php:8.3-cli</code> and <code>mcr.microsoft.com/playwright:v1.66.0-noble</code>. <cite><code>package.json</code>, <code>e2e/package.json</code>, <code>e2e/Dockerfile</code></cite></li>
+      <li>The Playwright image tag must match <code>@playwright/test</code> (both 1.66.0). <cite><code>e2e/Dockerfile</code>, <code>e2e/package.json</code></cite></li>
+      <li>A new Chromium in a Playwright update can change the screenshots; such a PR fails and waits for a person. <cite><code>e2e/tests/visual.spec.ts</code></cite></li>
+      <li>One E2E run took 16 minutes in CI. <cite>run 49318294216</cite></li>
+    </ul>
+  </section>
+
+  <section id="out-of-scope">
+    <h2>Out of scope</h2>
+    <ul>
+      <li>Automatic FTP deployment (separate spec).</li>
+      <li>Auto-merge for PRs from people.</li>
+      <li>Changing the E2E tests or the screenshot tolerance.</li>
+    </ul>
+  </section>
+
+  <section id="decisions">
+    <h2>Decision log</h2>
+
+    <spec-decision did="D1" round="1" from="Q1" topic="Auto-merge">
+      <p class="q">Which Dependabot updates merge by themselves?</p>
+      <spec-option value="A" label="All updates" recommended chosen>As in jira-tempo: patch, minor and major. The safety net decides; a major that changes the site fails the screenshots and waits for a person.</spec-option>
+      <spec-option value="B" label="Patch and minor only">Majors always wait for a person (<code>dependabot/fetch-metadata</code> reads the update type). Safer, but majors pile up.</spec-option>
+      <spec-option value="C" label="Dev dependencies all, runtime patch and minor">Bootstrap, jQuery and Swiper majors wait for a person; tooling merges freely. One more condition in the workflow.</spec-option>
+      <p class="why">The safety net decides; an update that changes the site fails the screenshots and waits for a person.</p>
+    </spec-decision>
+
+    <spec-decision did="D2" round="1" from="Q2" topic="Dependabot">
+      <p class="q">What does Dependabot update?</p>
+      <spec-option value="A" label="npm in / (site)" recommended chosen>Vite, Sass, Bootstrap, jQuery, Swiper, lint tools.</spec-option>
+      <spec-option value="B" label="npm in /e2e" recommended chosen>Playwright and <code>@types/node</code>.</spec-option>
+      <spec-option value="C" label="GitHub Actions" recommended chosen><code>actions/checkout</code>, <code>setup-node</code>, <code>pnpm/action-setup</code>, <code>upload-artifact</code>.</spec-option>
+      <spec-option value="D" label="Docker images in e2e/Dockerfile" recommended chosen><code>node:26</code>, <code>php:8.3-cli</code>. The Playwright image is covered by <a href="#D4">D4</a>.</spec-option>
+      <p class="why">Every dependency in the repo stays current, including CI actions and base images.</p>
+    </spec-decision>
+
+    <spec-decision did="D3" round="1" from="Q3" topic="Dependabot">
+      <p class="q">How often and how grouped?</p>
+      <spec-option value="A" label="Weekly, minor and patch grouped" recommended chosen>One PR per ecosystem per week for minor and patch, majors as separate PRs. Few CI runs, but one broken package blocks its whole group.</spec-option>
+      <spec-option value="B" label="Daily, one PR per package">As in jira-tempo. A broken package blocks only itself, but many PRs and CI runs.</spec-option>
+      <spec-option value="C" label="Weekly, one PR per package">Fewer runs than daily, still one PR per package.</spec-option>
+      <p class="why">Few PRs and CI runs (about 16 minutes each); majors stay separate so a breaking change does not block the minor and patch group.</p>
+    </spec-decision>
+
+    <spec-decision did="D4" round="1" from="Q4" topic="Dependabot">
+      <p class="q">How do <code>@playwright/test</code> and the Playwright Docker image stay on the same version?</p>
+      <spec-option value="A" label="Image tag from e2e/package.json" recommended chosen>The Dockerfile takes the version as a build argument and <code>e2e/run.sh</code> reads it from <code>e2e/package.json</code>; Dependabot ignores the image. One npm PR updates both.</spec-option>
+      <spec-option value="B" label="Ignore both, update by hand">No moving parts, but Playwright updates only when someone remembers.</spec-option>
+      <p class="why">One npm PR updates both, so a Playwright update does not fail on a version mismatch.</p>
+    </spec-decision>
+
+    <spec-decision did="D5" round="1" from="Q5" topic="Dependabot">
+      <p class="q">Do new releases wait before Dependabot proposes them?</p>
+      <spec-option value="A" label="Cooldown 3 days" recommended chosen>Dependabot <code>cooldown</code> skips releases younger than 3 days: older than the pnpm age, and broken releases are usually pulled by then.</spec-option>
+      <spec-option value="B" label="No cooldown">Newest versions right away, but a PR can fail the pnpm age check and stay red.</spec-option>
+      <p class="why">Releases older than the pnpm minimum release age pass the lockfile check, and broken releases are usually pulled by then.</p>
+    </spec-decision>
+
+    <spec-decision did="D6" round="1" from="Q6" topic="Auto-merge">
+      <p class="q">Which token merges?</p>
+      <spec-option value="A" label="GITHUB_TOKEN" recommended chosen>As in jira-tempo, no secret. A merge made with it does not start workflows on the push to <code>main</code>, so the future FTP deployment would not run for dependency updates; that spec decides.</spec-option>
+      <spec-option value="B" label="GitHub App or PAT secret">Merges start the push workflows, but a secret to create and rotate.</spec-option>
+      <p class="why">No secret to create and rotate; whether dependency merges must trigger the FTP deployment is decided in that spec.</p>
+    </spec-decision>
+
+    <spec-decision did="D7" round="1" from="Q7" topic="Cleanup">
+      <p class="q">What about the 23 open Dependabot PRs from 2020-2022?</p>
+      <spec-option value="A" label="Close them by hand" recommended>A clean list before the new configuration starts. Someone with write access runs one <code>gh</code> command.</spec-option>
+      <spec-option value="B" label="Leave them to Dependabot" chosen>Dependabot may close them when it notices the lockfile is gone, but it is not guaranteed.</spec-option>
+      <p class="why">No manual cleanup; Dependabot may close them when it notices the lockfile is gone.</p>
+    </spec-decision>
+
+    <spec-decision did="D8" after-implementation="2026-12-14" topic="Dependabot">
+      <p class="q">How does <code>e2e/run.sh</code> read the Playwright version?</p>
+      <p class="choice">With <code>sed</code> from the <code>"@playwright/test"</code> line of <code>e2e/package.json</code>, passed to <code>docker build</code> as <code>PLAYWRIGHT_VERSION</code>; <code>dependabot.yml</code> also ignores <code>mcr.microsoft.com/playwright</code> explicitly.</p>
+      <p class="why">The host only needs Docker and a shell, no Node. The version is pinned exactly, so the value is the image tag. With a build argument in <code>FROM</code> Dependabot cannot read the tag anyway; the ignore makes that explicit.</p>
+    </spec-decision>
+  </section>
+
+  <section id="prompt">
+    <h2>Prompt</h2>
+    <spec-prompt file=".agents/docs/specs/2026-12-14-dependabot-auto-merge.html"></spec-prompt>
+  </section>
+
+</main>
+</body>
+</html>
