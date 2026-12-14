@@ -1,29 +1,32 @@
 import { $$, post } from 'js/dom';
-import { validateForm, resetInputsValidation, showMsgSentInfo, showMsgNotSentInfo } from 'js/formValidation';
-import { hideMsgSentInfo } from 'js/layout';
 import { prepareTrackingData, prepareEventData, prepareSessionData } from 'js/trackingData';
 
 const ignoreFailure = () => {};
 
+const showInfo = (form, selector, shown) => $$(selector, form).forEach((info) => info.classList.toggle('show', shown));
+
 export function sendMessage() {
-  $$('.js-sendMsg').forEach((btn) => btn.addEventListener('click', () => {
-    const form = btn.closest('form');
-    hideMsgSentInfo(form);
+  const form = document.getElementById('contact-form');
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    showInfo(form, '.js-msgSent, .js-msgNotSent', false);
+    form.classList.add('was-validated');
+    if (!form.checkValidity()) return;
 
-    if (validateForm(form) === true) {
-      const name = document.getElementById('contact-form-name').value;
-      const email = document.getElementById('contact-form-email').value;
-      const msg = document.getElementById('contact-form-message').value;
-      const jsonObject = { name, email, body: msg };
+    const jsonObject = {
+      name: form.elements['contact-form-name'].value,
+      email: form.elements['contact-form-email'].value,
+      body: form.elements['contact-form-message'].value
+    };
 
-      post('https://www.codeloop.eu/api/mail.php', jsonObject).then(() => {
-        showMsgSentInfo(form);
-        resetInputsValidation(form);
-      }, () => {
-        showMsgNotSentInfo(form);
-      });
-    }
-  }));
+    post('https://www.codeloop.eu/api/mail.php', jsonObject).then(() => {
+      showInfo(form, '.js-msgSent', true);
+      form.reset();
+      form.classList.remove('was-validated');
+    }, () => {
+      showInfo(form, '.js-msgNotSent', true);
+    });
+  });
 }
 
 export function sendTimers(sectionsStats) {

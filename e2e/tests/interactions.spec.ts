@@ -27,13 +27,30 @@ test.describe('desktop', () => {
     await expect(slides.nth(1)).not.toHaveClass(/c-slider__slide--active/);
   });
 
+  test('form label rises on focus and stays raised while the field has a value', async ({ page }) => {
+    await openSite(page);
+    const label = page.locator('label[for="contact-form-name"]');
+    const input = page.locator('#contact-form-name');
+
+    await expect(label).not.toHaveCSS('bottom', '0px');
+    await input.focus();
+    await expect(label).toHaveCSS('bottom', '0px');
+    await input.fill('Jan');
+    await input.blur();
+    await expect(label).toHaveCSS('bottom', '0px');
+    await input.fill('');
+    await input.blur();
+    await expect(label).not.toHaveCSS('bottom', '0px');
+  });
+
   test('empty form shows validation errors and sends nothing', async ({ page, api }) => {
     await openSite(page);
 
     await page.locator('#form-send-btn').click();
 
-    await expect(page.locator('#contact-form .js-invalid')).toHaveCount(3);
-    await expect(page.locator('#contact-form .invalid-feedback.show')).not.toHaveCount(0);
+    await expect(page.locator('#contact-form :invalid')).toHaveCount(3);
+    await expect(page.locator('#contact-form-name ~ .invalid-feedback')).toHaveCSS('opacity', '1');
+    await expect(page.locator('#contact-form-message ~ .invalid-feedback')).toHaveCSS('opacity', '0');
     expect(api.callsTo('mail.php')).toEqual([]);
   });
 

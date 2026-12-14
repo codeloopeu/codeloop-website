@@ -69,6 +69,8 @@ function createSlider(root, { centered = false, initialSlide = 0, slideToClicked
   }
 
   track.addEventListener('scroll', updateScrollbar);
+  // Also after the first layout and on resize: in dev mode Vite adds the CSS after this script runs.
+  new ResizeObserver(updateScrollbar).observe(track);
   track.addEventListener('scrollend', () => slider.setActive(nearestSlide()));
   if (slideToClicked) {
     slides.forEach((slide, i) => slide.addEventListener('click', () => slider.slideTo(i)));
@@ -76,7 +78,6 @@ function createSlider(root, { centered = false, initialSlide = 0, slideToClicked
   window.addEventListener('resize', () => slider.slideTo(slider.activeIndex, false));
 
   slider.slideTo(initialSlide, false);
-  updateScrollbar();
   return slider;
 }
 

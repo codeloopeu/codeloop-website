@@ -63,10 +63,12 @@
     letter-spacing: 0.05em;
     cursor: text;
     transition: 0.3s ease;
+  }
 
-    &--raised {
-      bottom: 0;
-    }
+  // Raised while the field has focus or a value; the fields have an empty placeholder for :placeholder-shown.
+  &__group:focus-within &__label,
+  &__group:has(&__input:not(:placeholder-shown), &__textarea:not(:placeholder-shown)) &__label {
+    bottom: 0;
   }
 
   &__input,
@@ -98,7 +100,7 @@
     resize: none; /* stylelint-disable-line */
 
     &:focus,
-    &--filled {
+    &:not(:placeholder-shown) {
       height: 10rem;
     }
   }
@@ -214,10 +216,6 @@
     &__label {
       bottom: -2.5rem;
       font-size: 1rem;
-
-      &--raised {
-        bottom: 0;
-      }
     }
 
     &__input,
@@ -229,7 +227,7 @@
       height: 51px;
 
       &:focus,
-      &--filled {
+      &:not(:placeholder-shown) {
         height: 10rem;
       }
     }
@@ -263,10 +261,6 @@
       bottom: -2rem;
       padding: 0;
       font-size: 1rem;
-
-      &--raised {
-        bottom: 0;
-      }
     }
 
     &__input,
@@ -279,7 +273,7 @@
       height: 35px;
 
       &:focus,
-      &--filled {
+      &:not(:placeholder-shown) {
         height: 10rem;
       }
     }

@@ -88,5 +88,7 @@ export async function openSite(page: Page) {
     await Promise.all(Array.from(document.fonts, (face) => face.load()));
     await document.fonts.ready;
   });
+  // Lazy images load only near the viewport; load them all so every section screenshot has its images.
+  await page.evaluate(() => document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((img) => { img.loading = 'eager'; }));
   await page.waitForFunction(() => Array.from(document.images).every((img) => img.complete));
 }

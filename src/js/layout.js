@@ -1,17 +1,6 @@
-import { $$, siblings, contentHeight, innerWidth, outerHeight } from 'js/dom';
+import { $$ } from 'js/dom';
 
 const menuParts = () => $$('.c-nav__menu, .c-nav__menu-toggle');
-
-export function setMobileMenuFullscreen() {
-  const breakpoint = 992;
-  const menu = document.querySelector('.c-nav__menu');
-  if (window.innerWidth < breakpoint) {
-    const navbarHeight = contentHeight(document.querySelector('.c-nav'));
-    menu.style.height = `${window.innerHeight - navbarHeight}px`;
-  } else {
-    menu.style.height = '';
-  }
-}
 
 export function toggleMobileMenu() {
   $$('.c-nav__menu-toggle').forEach((toggle) => toggle.addEventListener('click', () => {
@@ -20,11 +9,12 @@ export function toggleMobileMenu() {
 }
 
 export function hideMobileMenuForDesktop() {
-  const breakpointDesktop = 992;
-  if (window.innerWidth >= breakpointDesktop) {
-    // for desktop widths reset state of mobile menu
-    menuParts().forEach((el) => el.classList.remove('h-open'));
-  }
+  // for desktop widths reset state of mobile menu
+  window.matchMedia('(min-width: 992px)').addEventListener('change', (event) => {
+    if (event.matches) {
+      menuParts().forEach((el) => el.classList.remove('h-open'));
+    }
+  });
 }
 
 export function hideMobileMenuOnClick() {
@@ -36,8 +26,8 @@ export function hideMobileMenuOnClick() {
 
 function setBannerHeight() {
   const windowHeight = window.innerHeight;
-  const windowWidth = innerWidth(document.querySelector('.container-fluid'));
-  const heroHeight = outerHeight(document.querySelector('.c-banner__hero'));
+  const windowWidth = document.querySelector('.container-fluid').clientWidth;
+  const heroHeight = document.querySelector('.c-banner__hero').getBoundingClientRect().height;
   const bannerHeightMin = heroHeight * 1.4 + 80 < 568 ? 568 : heroHeight * 1.4 + 80;
   const bannerHeightMax = 1440;
   let bannerHeight;
@@ -71,7 +61,7 @@ function setDotsPositionWhenLoaded(bannerHeight, loopHeight) {
 }
 
 function setDotsPosition(bannerHeight) {
-  const heroHeight = outerHeight(document.querySelector('.c-banner__hero'));
+  const heroHeight = document.querySelector('.c-banner__hero').getBoundingClientRect().height;
   const dotsPosition1 = 0.72 * bannerHeight > (0.08 + 0.05) * bannerHeight + heroHeight
     ? 0.72 * bannerHeight : (0.08 + 0.05) * bannerHeight + heroHeight;
   $$('.js-dots-1').forEach((dots) => {
@@ -81,10 +71,10 @@ function setDotsPosition(bannerHeight) {
   const loop = document.querySelector('.c-loop-banner');
 
   if (loop.complete && loop.naturalWidth !== 0) {
-    setDotsPositionWhenLoaded(bannerHeight, outerHeight(loop));
+    setDotsPositionWhenLoaded(bannerHeight, loop.getBoundingClientRect().height);
   } else {
     loop.addEventListener('load', () => {
-      setDotsPositionWhenLoaded(bannerHeight, outerHeight(loop));
+      setDotsPositionWhenLoaded(bannerHeight, loop.getBoundingClientRect().height);
     });
   }
 }
@@ -99,43 +89,4 @@ export function setupBanner() {
   resetInitialStyling();
   const bannerHeight = setBannerHeight();
   setDotsPosition(bannerHeight);
-}
-
-export function hideMsgSentInfo(parentForm) {
-  $$('.js-msgSent, .js-msgNotSent', parentForm).forEach((info) => info.classList.remove('show'));
-}
-
-export function raiseInputLabel() {
-  $$('.js-validate').forEach((input) => {
-    const labels = siblings(input, '.c-form__label');
-
-    input.addEventListener('focus', () => {
-      labels.forEach((label) => {
-        label.classList.add('c-form__label--raised');
-        label.style.color = 'rgb(62, 63, 58)';
-      });
-      if (input.matches('textarea')) {
-        input.classList.add('c-form__textarea--filled');
-      }
-    });
-
-    input.addEventListener('focusout', () => {
-      labels.forEach((label) => {
-        label.style.color = 'rgb(62, 63, 58)';
-      });
-      if (input.value.length === 0) {
-        labels.forEach((label) => label.classList.remove('c-form__label--raised'));
-        input.classList.remove('c-form__textarea--filled');
-      }
-    });
-  });
-}
-
-export function loadLazyImgs() {
-  $$('img').forEach((img) => {
-    if (img.getAttribute('data-src') && !img.getAttribute('data-loaded')) {
-      img.src = img.getAttribute('data-src');
-      img.setAttribute('data-loaded', 'true');
-    }
-  });
 }

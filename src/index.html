@@ -242,7 +242,7 @@
                 </section>
                 
                 <div class="l-bg">
-                    <img alt="background-loop" class="c-loop-bg l-loop-bg" data-src="img/c-loop-bg.jpg">
+                    <img alt="background-loop" class="c-loop-bg l-loop-bg" src="img/c-loop-bg.jpg" loading="lazy">
                 </div>
 
             </div>
@@ -303,8 +303,8 @@
                     <h2 class="c-subsection__title">Technologies we use</h2>
                     <div class="c-subsection__divider"></div>
                     <p class="c-subsection__description">We choose the best technology stack individually for each project. These are the technologies of our first choice, but if your project requires use of a different technology, it’s not a limitation for us.</p>
-                    <img class="c-subsection__img-full d-none d-md-block js-clickable" data-src="img/tech-list.jpg" alt="List of technologies" id="tech-list">
-                    <img class="c-subsection__img-full d-md-none js-clickable" data-src="img/tech-list-mobile.jpg" alt="List of technologies" id="tech-list-mobile">
+                    <img class="c-subsection__img-full d-none d-md-block js-clickable" src="img/tech-list.jpg" loading="lazy" alt="List of technologies" id="tech-list">
+                    <img class="c-subsection__img-full d-md-none js-clickable" src="img/tech-list-mobile.jpg" loading="lazy" alt="List of technologies" id="tech-list-mobile">
                     <p class="c-subsection__description c-subsection__description--secondary js-clickable" id="tech-list-more">... and more!</p>
                 </section>
 
@@ -332,9 +332,9 @@
                             </div>
                         </div>
                         
-                        <img class="c-about__mobile-foto d-block d-md-none" data-src="img/c-about__mobile-photo.jpg" alt="codeloop about bg">
+                        <img class="c-about__mobile-foto d-block d-md-none" src="img/c-about__mobile-photo.jpg" loading="lazy" alt="codeloop about bg">
                         <div class="c-about__bg">
-                            <img class="c-about__bg-img d-none d-md-block js-clickable" data-src="img/c-about__bg.jpg" id="about-bg" alt="codeloop about bg mobile">
+                            <img class="c-about__bg-img d-none d-md-block js-clickable" src="img/c-about__bg.jpg" loading="lazy" id="about-bg" alt="codeloop about bg mobile">
                         </div>
         
                         <div class="c-about__secondary">
@@ -442,7 +442,7 @@
         <div class="l-wave c-wave">
             <div class="container-fluid">
                 <div class="c-wave__top">
-                    <img class="c-wave__top-img" data-src="img/c-wave__top.jpg" alt="codeloop wave">
+                    <img class="c-wave__top-img" src="img/c-wave__top.jpg" loading="lazy" alt="codeloop wave">
                 </div>
                 <span class="c-dot c-dot--xl l-dot l-dot--bottom-1"></span>
                 <span class="c-dot c-dot--violet c-dot--xl l-dot l-dot--bottom-2"></span>
@@ -467,21 +467,21 @@
                                 
                                 <div class="c-form__group">
                                     <label class="c-form__label" for="contact-form-name">Your name</label>
-                                    <input type="text" class="c-form__input js-validate js-focusable" id="contact-form-name" data-validation="name">
+                                    <input type="text" class="c-form__input js-focusable" id="contact-form-name" placeholder=" " required minlength="2" maxlength="50">
                                     <div class="invalid-feedback" data-key="contact-form-name__invalid">
                                         Insert a valid name (2-40 characters)
                                     </div>
                                 </div>
                                 <div class="c-form__group">
                                     <label class="c-form__label" for="contact-form-email">Your e-mail address</label>
-                                    <input type="email" class="c-form__input js-validate js-focusable" id="contact-form-email" data-validation="email">
+                                    <input type="email" class="c-form__input js-focusable" id="contact-form-email" placeholder=" " required>
                                     <div class="invalid-feedback">
                                         Insert a valid e-mail address
                                     </div>
                                 </div>
                                 <div class="c-form__group">
                                     <label class="c-form__label" for="contact-form-message">Your message</label>
-                                    <textarea class="c-form__textarea js-validate js-focusable" name="message" id="contact-form-message" data-validation="msg"></textarea>
+                                    <textarea class="c-form__textarea js-focusable" name="message" id="contact-form-message" placeholder=" " maxlength="10000"></textarea>
                                     <div class="invalid-feedback">
                                         Insert your message here (max 10000 characters)
                                     </div>
@@ -489,13 +489,13 @@
                                 <div class="c-form__group">
                                     <label class="c-form__checkbox-label">I have read and agreed to <a class="c-form__link js-clickable" id="form-privacy-link" href="/static/privacy-policy.pdf" target="_blank">Privacy Policy</a>.
                                         <span class="invalid-feedback">*</span>
-                                        <input type="checkbox" class="c-form__checkbox-input js-validate js-focusable" id="form-checkbox" name="checkbox" data-validation="checkbox">
+                                        <input type="checkbox" class="c-form__checkbox-input js-focusable" id="form-checkbox" name="checkbox" required>
                                         <span class="c-form__checkbox"></span>
                                         <span class="c-form__checkbox c-form__checkbox--invalid invalid-feedback"></span>
                                     </label>
                                 </div>
 
-                                <a class="c-form__btn c-btn js-submitBtn js-sendMsg js-clickable" id="form-send-btn" role="button">Send message</a>
+                                <button type="submit" class="c-form__btn c-btn js-clickable" id="form-send-btn">Send message</button>
                                 <div class="c-form__msg-info c-form__msg-info--success js-msgSent">
                                     Message sent, thank you! We'll contact you within 48 hours.
                                 </div>

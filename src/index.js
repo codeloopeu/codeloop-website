@@ -1,9 +1,8 @@
 import { onReady } from 'js/dom';
-import { setMobileMenuFullscreen, toggleMobileMenu, hideMobileMenuForDesktop, hideMobileMenuOnClick, setupBanner, raiseInputLabel, loadLazyImgs } from 'js/layout';
+import { toggleMobileMenu, hideMobileMenuForDesktop, hideMobileMenuOnClick, setupBanner } from 'js/layout';
 import debounce from 'js/debounce';
 import { setActiveNavLinks, activateSlideOnClick, sendTrackingDataOnServiceSlideChange, sendTrackingDataOnTestimonySlideChange } from 'js/slides';
 import { sendMessage } from 'js/api';
-import smoothScrolling from 'js/smoothScrolling';
 import hideCookieInfoOnClick from 'js/cookieInfo';
 import dotsMovement from 'js/movingDots';
 import { startAnalytics } from 'js/analitics';
@@ -13,22 +12,17 @@ onReady(() => {
   startAnalytics();
   toggleMobileMenu();
   hideMobileMenuOnClick();
-  setMobileMenuFullscreen();
+  hideMobileMenuForDesktop();
   setActiveNavLinks();
   activateSlideOnClick();
   sendMessage();
-  raiseInputLabel();
-  smoothScrolling();
   hideCookieInfoOnClick();
   setupBanner();
   dotsMovement();
   sendTrackingDataOnServiceSlideChange();
   sendTrackingDataOnTestimonySlideChange();
-  loadLazyImgs();
 
   window.addEventListener('resize', debounce(() => {
-    hideMobileMenuForDesktop();
-    setMobileMenuFullscreen();
     setupBanner();
   }, 50));
 });
