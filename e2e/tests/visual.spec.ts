@@ -1,4 +1,4 @@
-import { test, expect, openSite, freezeSliders } from './fixtures';
+import { test, expect, openSite } from './fixtures';
 
 const sections = [
   ['banner', '#banner'],
@@ -14,7 +14,6 @@ const sections = [
 test.beforeEach(async ({ page }) => {
   await page.clock.install({ time: new Date('2026-01-01T10:00:00Z') });
   await openSite(page);
-  await freezeSliders(page);
 });
 
 for (const [name, selector] of sections) {

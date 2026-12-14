@@ -184,10 +184,6 @@ settings:
 importers:
 
   .:
-    dependencies:
-      swiper:
-        specifier: ^14.5.0
-        version: 14.5.0
     devDependencies:
       '@eslint/js':
         specifier: ^10.0.1
@@ -1214,10 +1210,6 @@ packages:
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
     hasBin: true
 
-  swiper@14.5.0:
-    resolution: {integrity: sha512-d4fR/Dj27KfLksSpz9/Ji2PdZJZZPTLBP83vZGHfJEDuWBt8EPXMpy9aM7KEEE+oSWR7T2i7lfrgJMdaox8WSg==}
-    engines: {node: '>= 4.7.0'}
-
   tinyglobby@0.2.17:
     resolution: {integrity: sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g==}
     engines: {node: '>=12.0.0'}
@@ -2105,8 +2097,6 @@ snapshots:
       postcss-value-parser: 4.2.0
       tinyglobby: 0.2.17
       write-file-atomic: 8.0.0
-
-  swiper@14.5.0: {}
 
   tinyglobby@0.2.17:
     dependencies:

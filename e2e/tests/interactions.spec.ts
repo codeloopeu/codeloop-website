@@ -13,16 +13,18 @@ test.describe('desktop', () => {
 
     await expect(links.nth(2)).toHaveClass(/c-slide-nav__link--active/);
     await expect(links.nth(0)).not.toHaveClass(/c-slide-nav__link--active/);
-    await expect.poll(() => page.evaluate(() => (document.querySelector('.swiper-services') as any).swiper.activeIndex)).toBe(2);
+    await expect(page.locator('.c-slider--services .c-slider__slide').nth(2)).toHaveClass(/c-slider__slide--active/);
   });
 
   test('testimonial slider moves to a clicked slide', async ({ page }) => {
     await openSite(page);
-    const before = await page.evaluate(() => (document.querySelector('.swiper-testimony') as any).swiper.realIndex);
+    const slides = page.locator('.c-slider--testimony .c-slider__slide');
+    await expect(slides.nth(1)).toHaveClass(/c-slider__slide--active/);
 
-    await page.locator('.swiper-testimony .swiper-slide-next').click();
+    await slides.nth(2).click();
 
-    await expect.poll(() => page.evaluate(() => (document.querySelector('.swiper-testimony') as any).swiper.realIndex)).not.toBe(before);
+    await expect(slides.nth(2)).toHaveClass(/c-slider__slide--active/);
+    await expect(slides.nth(1)).not.toHaveClass(/c-slider__slide--active/);
   });
 
   test('empty form shows validation errors and sends nothing', async ({ page, api }) => {

@@ -90,15 +90,3 @@ export async function openSite(page: Page) {
   });
   await page.waitForFunction(() => Array.from(document.images).every((img) => img.complete));
 }
-
-// Stops the testimonial autoplay and puts both sliders back on their initial slides, without animation.
-export async function freezeSliders(page: Page) {
-  await page.evaluate(() => {
-    type SwiperEl = HTMLElement & { swiper: any };
-    const services = (document.querySelector('.swiper-services') as SwiperEl).swiper;
-    const testimony = (document.querySelector('.swiper-testimony') as SwiperEl).swiper;
-    testimony.autoplay.stop();
-    testimony.slideToLoop(1, 0, false);
-    services.slideTo(0, 0, false);
-  });
-}
