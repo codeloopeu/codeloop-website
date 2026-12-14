@@ -1,6 +1,9 @@
 # Builds the site, lints the PHP files and prepares the Playwright tests. Context: the repo root.
 # Run through e2e/run.sh. Everything is linux/amd64, so the screenshots match locally and in CI.
 
+# Set by e2e/run.sh from @playwright/test in e2e/package.json, so the image always matches the test runner.
+ARG PLAYWRIGHT_VERSION
+
 FROM node:26 AS site
 WORKDIR /app
 # Node 25+ ships without Corepack, so pnpm is installed explicitly (version from packageManager).
@@ -16,7 +19,7 @@ FROM php:8.3-cli AS php-lint
 COPY --from=site /app/dist/api /api
 RUN find /api -name '*.php' -print0 | xargs -0 -n1 php -l && touch /php-lint-ok
 
-FROM mcr.microsoft.com/playwright:v1.66.0-noble AS tests
+FROM mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-noble AS tests
 WORKDIR /e2e
 RUN npm install -g pnpm@12.27.0
 COPY e2e/package.json e2e/pnpm-lock.yaml e2e/pnpm-workspace.yaml ./

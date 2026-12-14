@@ -8,7 +8,8 @@ cd "$(dirname "$0")/.."
 image=codeloop-e2e
 container=codeloop-e2e-run
 
-docker build --platform linux/amd64 -f e2e/Dockerfile -t "$image" .
+playwright_version=$(sed -nE 's/.*"@playwright\/test": *"([^"]+)".*/\1/p' e2e/package.json)
+docker build --platform linux/amd64 --build-arg PLAYWRIGHT_VERSION="$playwright_version" -f e2e/Dockerfile -t "$image" .
 
 docker rm -f "$container" >/dev/null 2>&1 || true
 status=0
