@@ -1,4 +1,7 @@
-import $ from 'jquery';
+import { $$, siblings } from 'js/dom';
+
+const validationEvents = ['keyup', 'blur', 'change'];
+const validationHandlers = new WeakMap();
 
 function validateName(name) {
   const minLength = 2;
@@ -19,90 +22,61 @@ function validateMsg(msg) {
   return (msg.length <= maxLength);
 }
 
-function validateCheckbox(checkbox) {
-  return checkbox.is(':checked');
-}
-
-function typeValidation(inputToValidate) {
-  const validationType = $(inputToValidate).data('validation');
-  const input = $(inputToValidate);
-  const inputValue = input.val();
-  let inputValid = false;
-
-  switch (validationType) {
+function typeValidation(input) {
+  switch (input.dataset.validation) {
     case 'name':
-      inputValid = validateName(inputValue);
-      break;
+      return validateName(input.value);
     case 'email':
-      inputValid = validateEmail(inputValue);
-      break;
+      return validateEmail(input.value);
     case 'msg':
-      inputValid = validateMsg(inputValue);
-      break;
+      return validateMsg(input.value);
     case 'checkbox':
-      inputValid = validateCheckbox(input);
-      break;
+      return input.checked;
     default:
-      inputValid = false;
-      break;
+      return false;
   }
-
-  return inputValid;
 }
 
-function validateInput(inputToValidate) {
-  if (typeValidation(inputToValidate) === true) {
-    $(inputToValidate).addClass('js-valid');
-    $(inputToValidate).removeClass('js-invalid');
-    $(inputToValidate).siblings('.invalid-feedback').removeClass('show');
-  } else {
-    $(inputToValidate).removeClass('js-valid');
-    $(inputToValidate).addClass('js-invalid');
-    $(inputToValidate).siblings('.invalid-feedback').addClass('show');
-  }
-  $(inputToValidate).removeClass('js-validate');
+function validateInput(input) {
+  const valid = typeValidation(input) === true;
+  input.classList.toggle('js-valid', valid);
+  input.classList.toggle('js-invalid', !valid);
+  siblings(input, '.invalid-feedback').forEach((feedback) => feedback.classList.toggle('show', !valid));
+  input.classList.remove('js-validate');
 }
 
-function validateInputOnEvent(inputToValidate) {
-  $(inputToValidate).on('keyup blur change', () => {
-    validateInput(inputToValidate);
-  });
+function validateInputOnEvent(input) {
+  const handler = () => validateInput(input);
+  validationHandlers.set(input, handler);
+  validationEvents.forEach((type) => input.addEventListener(type, handler));
 }
 
 export function showMsgSentInfo(form) {
-  const msgSentInfos = form.find('.js-msgSent');
-  msgSentInfos.each((_, msgSentInfo) => {
-    $(msgSentInfo).addClass('show');
-  });
+  $$('.js-msgSent', form).forEach((info) => info.classList.add('show'));
 }
 
 export function showMsgNotSentInfo(form) {
-  const msgNotSentInfos = form.find('.js-msgNotSent');
-  msgNotSentInfos.each((_, msgNotSentInfo) => {
-    $(msgNotSentInfo).addClass('show');
-  });
+  $$('.js-msgNotSent', form).forEach((info) => info.classList.add('show'));
 }
 
 export function resetInputsValidation(form) {
-  const inputElements = form.find('.js-valid');
-  inputElements.each((_, inputElement) => {
-    $(inputElement).addClass('js-validate');
-    $(inputElement).removeClass('js-valid');
-    $(inputElement).removeClass('js-invalid');
-    $(inputElement).off('keyup blur change');
-    $(inputElement).val('');
-    $(inputElement).removeClass('c-form__label--raised');
-    $(inputElement).removeClass('c-form__textarea--filled');
+  $$('.js-valid', form).forEach((input) => {
+    input.classList.add('js-validate');
+    input.classList.remove('js-valid', 'js-invalid', 'c-form__label--raised', 'c-form__textarea--filled');
+    const handler = validationHandlers.get(input);
+    if (handler) {
+      validationEvents.forEach((type) => input.removeEventListener(type, handler));
+      validationHandlers.delete(input);
+    }
+    input.value = '';
   });
 }
 
 export function validateForm(form) {
-  const inputsToValidate = form.find('.js-validate');
-  inputsToValidate.each((_, inputToValidate) => {
-    validateInput(inputToValidate);
-    validateInputOnEvent(inputToValidate);
+  $$('.js-validate', form).forEach((input) => {
+    validateInput(input);
+    validateInputOnEvent(input);
   });
 
-  const invalidInputs = form.find('.js-invalid');
-  return invalidInputs.length === 0;
+  return $$('.js-invalid', form).length === 0;
 }

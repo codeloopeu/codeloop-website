@@ -1,6 +1,5 @@
 export default {
   extends: ['stylelint-config-standard-scss'],
-  ignoreFiles: ['src/css/font-awesome/**'],
   // Rules the current styles break; turned off instead of reformatting the SCSS.
   rules: {
     'alpha-value-notation': null,

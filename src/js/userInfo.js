@@ -1,12 +1,8 @@
-import $ from 'jquery';
 import session from 'session';
 
 function getUserLocation() {
-  return $.ajax({
-    type: 'GET',
-    url: 'https://ipinfo.io/json',
-    timeout: 3000
-  });
+  return fetch('https://ipinfo.io/json', { signal: AbortSignal.timeout(3000) })
+    .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`[ipinfo] status ${response.status}`))));
 }
 
 function generateStandardUserInfo() {
@@ -57,21 +53,15 @@ function generateStandardUserInfo() {
 }
 
 export default function getUserInfo() {
-  const userInfoDfd = $.Deferred();
-  const locationDfd = $.Deferred();
+  const timeout = (value) => new Promise((resolve) => {
+    setTimeout(() => resolve(value), 3000);
+  });
+  const userInfo = Promise.race([new Promise((resolve) => session(window, document, navigator, resolve)), timeout({})]);
+  const location = Promise.race([getUserLocation().catch(() => new Promise(() => {})), timeout(null)]);
 
-  session(window, document, navigator, userInfoDfd.resolve);
-  getUserLocation().done((response) => locationDfd.resolve(response));
-  setTimeout(() => {
-    userInfoDfd.resolve({});
-    locationDfd.resolve(null);
-  }, 3000);
-
-  // eslint-disable-next-line prefer-object-spread
-  return $.when(userInfoDfd, locationDfd).then((userInfoData, location) => Object.assign(
-    {},
-    { locationUserInfo: location },
-    generateStandardUserInfo(),
-    userInfoData
-  ));
+  return Promise.all([userInfo, location]).then(([userInfoData, locationData]) => ({
+    locationUserInfo: locationData,
+    ...generateStandardUserInfo(),
+    ...userInfoData
+  }));
 }

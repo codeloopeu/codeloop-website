@@ -1,0 +1,97 @@
+@use "sass:math";
+
+// Grid and display classes the site uses, with the Bootstrap 4 look (no xxl, 30px gutter).
+// media-breakpoint-down(bp) means "below bp", media-breakpoint-up(bp) "from bp" (Bootstrap 5 semantics).
+$grid-breakpoints: (xs: 0, sm: 576px, md: 768px, lg: 992px, xl: 1200px);
+$container-max-widths: (sm: 540px, md: 720px, lg: 960px, xl: 1140px);
+$grid-columns: 12;
+$grid-gutter: 30px;
+
+@mixin media-breakpoint-up($name) {
+  $min: map-get($grid-breakpoints, $name);
+
+  @if $min == 0 {
+    @content;
+  } @else {
+    @media (min-width: $min) {
+      @content;
+    }
+  }
+}
+
+@mixin media-breakpoint-down($name) {
+  @media (max-width: map-get($grid-breakpoints, $name) - 0.02px) {
+    @content;
+  }
+}
+
+@function infix($name) {
+  @if $name == xs {
+    @return "";
+  }
+
+  @return "-#{$name}";
+}
+
+.container,
+.container-fluid {
+  width: 100%;
+  padding-right: $grid-gutter * 0.5;
+  padding-left: $grid-gutter * 0.5;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+@each $name, $width in $container-max-widths {
+  @include media-breakpoint-up($name) {
+    .container {
+      max-width: $width;
+    }
+  }
+}
+
+// Only column classes get gutters; rows may have other children.
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-right: $grid-gutter * -0.5;
+  margin-left: $grid-gutter * -0.5;
+}
+
+%grid-column {
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 100%;
+  padding-right: $grid-gutter * 0.5;
+  padding-left: $grid-gutter * 0.5;
+}
+
+@each $name, $min in $grid-breakpoints {
+  @for $i from 1 through $grid-columns {
+    .col#{infix($name)}-#{$i} {
+      @extend %grid-column;
+    }
+  }
+}
+
+@each $name, $min in $grid-breakpoints {
+  @include media-breakpoint-up($name) {
+    @for $i from 1 through $grid-columns {
+      .col#{infix($name)}-#{$i} {
+        flex: 0 0 auto;
+        width: math.percentage(math.div($i, $grid-columns));
+      }
+    }
+  }
+}
+
+@each $name, $min in $grid-breakpoints {
+  @include media-breakpoint-up($name) {
+    @each $value in (none, inline, inline-block, block) {
+      .d#{infix($name)}-#{$value} {
+        display: $value !important;
+      }
+    }
+  }
+}

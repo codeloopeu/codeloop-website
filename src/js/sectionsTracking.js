@@ -1,16 +1,17 @@
-import $ from 'jquery';
+import { $$, contentHeight, pageTop } from 'js/dom';
 
 export const isTabActive = (() => {
   let tabActive = !document.hidden;
-  $(window).blur(() => {
+  window.addEventListener('blur', () => {
     tabActive = false;
   });
-  $(window).focus(() => {
+  window.addEventListener('focus', () => {
     tabActive = true;
   });
-  $(window).hover(() => {
+  document.documentElement.addEventListener('mouseenter', () => {
     tabActive = true;
-  }, () => {
+  });
+  document.documentElement.addEventListener('mouseleave', () => {
     tabActive = false;
   });
 
@@ -19,14 +20,12 @@ export const isTabActive = (() => {
 })();
 
 function isVisible(elem) {
-  const $window = $(window);
-  const navbarHeight = $('.c-nav').height();
-  const viewportTop = $window.scrollTop() + navbarHeight;
-  const viewportHeight = $window.height() - navbarHeight;
+  const navbarHeight = contentHeight(document.querySelector('.c-nav'));
+  const viewportTop = window.scrollY + navbarHeight;
+  const viewportHeight = document.documentElement.clientHeight - navbarHeight;
   const viewportBottom = viewportTop + viewportHeight;
-  const $elem = $(elem);
-  const top = $elem.offset().top; // eslint-disable-line prefer-destructuring
-  const height = $elem.height();
+  const top = pageTop(elem);
+  const height = contentHeight(elem);
   const bottom = top + height;
 
   return (top >= viewportTop && top < viewportBottom)
@@ -39,9 +38,9 @@ export const getSectionsStats = (() => {
   const timerById = {};
   setInterval(() => {
     if (isTabActive()) {
-      const visibleSections = $('section').toArray().filter(isVisible);
+      const visibleSections = $$('section').filter(isVisible);
       visibleSections.forEach((visibleSection) => {
-        const id = $(visibleSection).attr('id');
+        const { id } = visibleSection;
         if (timerById[id]) {
           timerById[id] += resolution;
         } else {

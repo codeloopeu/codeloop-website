@@ -1,4 +1,4 @@
-import $ from 'jquery';
+import { $$ } from 'js/dom';
 import { sendTimers, sendEvent, registerSession } from 'js/api';
 import { getSectionsStats, isTabActive } from 'js/sectionsTracking';
 import extractUserDataAndCleanUrl from 'js/userData';
@@ -22,19 +22,19 @@ function sendSectionsStatsCyclically() {
 }
 
 function sendTrackingDataOnClick() {
-  $('.js-clickable').click((event) => {
+  $$('.js-clickable').forEach((element) => element.addEventListener('click', (event) => {
     const eventType = 'click';
-    const elementId = event.target.id;
+    const elementId = event.currentTarget.id;
     sendEvent(elementId, eventType);
-  });
+  }));
 }
 
 function sendTrackingDataOnFocus() {
-  $('.js-focusable').focus((event) => {
+  $$('.js-focusable').forEach((element) => element.addEventListener('focus', (event) => {
     const eventType = 'focus';
-    const elementId = event.target.id;
+    const elementId = event.currentTarget.id;
     sendEvent(elementId, eventType);
-  });
+  }));
 }
 
 export function sendTrackingDataOnSlideChange(activatedSlideId) {
