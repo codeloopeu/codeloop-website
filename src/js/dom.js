@@ -2,9 +2,6 @@
 
 export const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
-export const siblings = (el, selector) => Array.from(el.parentElement.children)
-  .filter((sibling) => sibling !== el && sibling.matches(selector));
-
 function boxExtra(cs, side1, side2) {
   return ['padding', 'border'].reduce((sum, kind) => {
     const suffix = kind === 'border' ? 'Width' : '';

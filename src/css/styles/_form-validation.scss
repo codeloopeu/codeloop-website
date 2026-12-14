@@ -1,10 +1,11 @@
+// Own messages for the native constraints: the form has novalidate, and sendMessage adds was-validated on submit.
 .invalid-feedback {
   font-size: 1rem;
   color: $col-dark-red;
   opacity: 0;
   transition: opacity 0.3s ease;
 
-  &.show {
+  .was-validated .c-form__group:has(:invalid) & {
     opacity: 1;
   }
 
@@ -13,6 +14,6 @@
   }
 }
 
-.js-invalid {
-  border-color: $col-dark-red !important;
+.was-validated .c-form__input:invalid {
+  border-color: $col-dark-red;
 }

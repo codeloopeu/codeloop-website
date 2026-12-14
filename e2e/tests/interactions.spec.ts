@@ -48,8 +48,9 @@ test.describe('desktop', () => {
 
     await page.locator('#form-send-btn').click();
 
-    await expect(page.locator('#contact-form .js-invalid')).toHaveCount(3);
-    await expect(page.locator('#contact-form .invalid-feedback.show')).not.toHaveCount(0);
+    await expect(page.locator('#contact-form :invalid')).toHaveCount(3);
+    await expect(page.locator('#contact-form-name ~ .invalid-feedback')).toHaveCSS('opacity', '1');
+    await expect(page.locator('#contact-form-message ~ .invalid-feedback')).toHaveCSS('opacity', '0');
     expect(api.callsTo('mail.php')).toEqual([]);
   });
 

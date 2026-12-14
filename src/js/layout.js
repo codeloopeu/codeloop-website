@@ -90,7 +90,3 @@ export function setupBanner() {
   const bannerHeight = setBannerHeight();
   setDotsPosition(bannerHeight);
 }
-
-export function hideMsgSentInfo(parentForm) {
-  $$('.js-msgSent, .js-msgNotSent', parentForm).forEach((info) => info.classList.remove('show'));
-}
