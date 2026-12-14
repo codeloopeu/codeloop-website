@@ -1,5 +1,4 @@
 import { test as base, expect, type Page } from '@playwright/test';
-import fs from 'fs';
 import path from 'path';
 
 export { expect };
@@ -18,7 +17,6 @@ type Fixtures = {
   pageErrors: string[];
 };
 
-const fontsDir = path.join(__dirname, '..', 'fixtures', 'google-fonts');
 const cors = { 'Access-Control-Allow-Origin': '*' };
 const ipinfo = { ip: '192.0.2.1', city: 'Warsaw', region: 'Mazovia', country: 'PL', loc: '52.2298,21.0118', timezone: 'Europe/Warsaw' };
 
@@ -60,15 +58,6 @@ export const test = base.extend<Fixtures>({
       }
       if (url.hostname === 'ipinfo.io') {
         return route.fulfill({ headers: cors, json: ipinfo });
-      }
-      if (url.hostname === 'fonts.googleapis.com') {
-        return route.fulfill({ contentType: 'text/css', path: path.join(fontsDir, 'source-sans-pro.css') });
-      }
-      if (url.hostname === 'fonts.gstatic.com') {
-        const file = path.join(fontsDir, path.basename(url.pathname));
-        if (fs.existsSync(file)) {
-          return route.fulfill({ headers: cors, contentType: 'font/woff2', path: file });
-        }
       }
       return route.abort('blockedbyclient');
     });
