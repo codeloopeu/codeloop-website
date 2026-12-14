@@ -7,6 +7,10 @@
   clear: both;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 .app {
   min-width: 320px;
   font-family: $font-source-sans-pro;
