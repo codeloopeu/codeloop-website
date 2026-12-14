@@ -20,8 +20,8 @@ test.beforeEach(async ({ page }) => {
 for (const [name, selector] of sections) {
   test(`section ${name}`, async ({ page }) => {
     const section = page.locator(selector);
-    // Scroll to a whole-pixel offset ourselves: Playwright's own scroll can stop at different fractional offsets.
-    await section.evaluate((el) => window.scrollTo(0, Math.round(el.getBoundingClientRect().top + window.scrollY)));
+    // Scroll to a whole pixel at or above the section top: a section that is not fully in view makes Playwright scroll on its own, to a fractional offset that varies between runs.
+    await section.evaluate((el) => window.scrollTo(0, Math.floor(el.getBoundingClientRect().top + window.scrollY)));
     await expect(section).toHaveScreenshot(`${name}.png`);
   });
 }
