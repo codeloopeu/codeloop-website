@@ -1,6 +1,5 @@
 import { onReady } from 'js/dom';
-import { toggleMobileMenu, hideMobileMenuForDesktop, hideMobileMenuOnClick, setupBanner } from 'js/layout';
-import debounce from 'js/debounce';
+import { toggleMobileMenu, hideMobileMenuForDesktop, hideMobileMenuOnClick } from 'js/layout';
 import { setActiveNavLinks, activateSlideOnClick, sendTrackingDataOnServiceSlideChange, sendTrackingDataOnTestimonySlideChange } from 'js/slides';
 import { sendMessage } from 'js/api';
 import hideCookieInfoOnClick from 'js/cookieInfo';
@@ -17,12 +16,7 @@ onReady(() => {
   activateSlideOnClick();
   sendMessage();
   hideCookieInfoOnClick();
-  setupBanner();
   dotsMovement();
   sendTrackingDataOnServiceSlideChange();
   sendTrackingDataOnTestimonySlideChange();
-
-  window.addEventListener('resize', debounce(() => {
-    setupBanner();
-  }, 50));
 });
