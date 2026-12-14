@@ -189,8 +189,8 @@ importers:
         specifier: ^5.3.9
         version: 5.3.9(@popperjs/core@2.11.8)
       jquery:
-        specifier: 3.5.x
-        version: 3.5.0
+        specifier: ^4.1.0
+        version: 4.1.0
       swiper:
         specifier: 5.2.x
         version: 5.2.1
@@ -1704,8 +1704,8 @@ packages:
     resolution: {integrity: sha512-WhB9zCku7EGTj/HQQRz5aUQEUeoQZH2bWcltRErOpymJ4boYE6wL9Tbr23krRPSZ+C5zqNSrSw+Cc7sZZ4b7vg==}
     engines: {node: '>=0.10.0'}
 
-  jquery@3.5.0:
-    resolution: {integrity: sha512-Xb7SVYMvygPxbFMpTFQiHh1J7HClEaThguL15N/Gg37Lri/qKyhRGZYzHRyLH8Stq3Aow0LsHO2O2ci86fCrNQ==}
+  jquery@4.1.0:
+    resolution: {integrity: sha512-tnN2N83S+xD3yhmdBP4nnJ1XOO0Fl586rG23FA5h/JAe8XN3W9a1zGwDMltBptn+UpcqEKicnO61+jQ0EiF2fw==}
 
   js-tokens@4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
@@ -4401,7 +4401,7 @@ snapshots:
 
   isobject@3.0.1: {}
 
-  jquery@3.5.0: {}
+  jquery@4.1.0: {}
 
   js-tokens@4.0.0: {}
 

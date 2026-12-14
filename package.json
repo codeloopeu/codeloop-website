@@ -33,7 +33,7 @@
   },
   "dependencies": {
     "bootstrap": "^5.3.9",
-    "jquery": "3.5.x",
+    "jquery": "^4.1.0",
     "swiper": "5.2.x"
   }
 }
