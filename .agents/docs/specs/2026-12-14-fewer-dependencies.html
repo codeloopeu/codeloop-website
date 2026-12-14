@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="html-spec" content="1">
+  <title>Fewer dependencies: own code instead of libraries, small simplifications</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <script defer src="assets/global-components.js"></script>
+  <script defer src="assets/local-components.js"></script>
+</head>
+<body>
+<main>
+
+  <spec-header date="2026-12-14" status="decided">
+    <h1>Fewer dependencies: own code instead of libraries, small simplifications</h1>
+    <p>Replace libraries the site uses only a little with a few lines of own code, and drop what no longer does anything, so there is less to update and a smaller page.</p>
+  </spec-header>
+
+  <section id="context">
+    <h2>Context</h2>
+    <p>After the upgrade the site runs on current versions, and Dependabot will keep them current. Every dependency still means update PRs, CI runs and possible breaking changes, and the site uses most libraries only a little. The question is which of them can go with a little own code or a small simplification of the page.</p>
+  </section>
+
+  <section id="facts">
+    <h2>Facts</h2>
+    <h3>Dependencies and bundle</h3>
+    <ul>
+      <li>Runtime dependencies: <code>bootstrap</code>, <code>jquery</code>, <code>swiper</code>. Build: <code>vite</code>, <code>sass</code>, <code>autoprefixer</code>, <code>esbuild</code>; lint: <code>eslint</code>, <code>@eslint/js</code>, <code>@stylistic/eslint-plugin</code>, <code>globals</code>, <code>stylelint</code>, <code>stylelint-config-standard-scss</code>. <cite><code>package.json</code></cite></li>
+      <li>Built JS 183.6 kB (60.0 kB gzip), CSS 127.1 kB (23.7 kB gzip). <cite><code>pnpm build</code></cite></li>
+      <li>Minified with esbuild: jQuery 79.5 kB (28.1 kB gzip), Swiper with Autoplay, Pagination and Scrollbar 86.1 kB (26.4 kB gzip), Swiper CSS 9.0 kB; Alpine.js 3.17.6 for comparison 56.0 kB (19.9 kB gzip). <cite><code>esbuild --bundle --minify</code> of each import</cite></li>
+      <li>The own JS has 758 lines in 14 modules. <cite><code>src/js/*.js</code></cite></li>
+      <li>esbuild is only the CSS minifier, because Lightning CSS rewrote Swiper's <code>translateZ(0)</code> and changed the screenshots. <cite><code>vite.config.js</code>, dependency upgrade spec D22; <code>node_modules/swiper/swiper.css:83</code></cite></li>
+    </ul>
+    <h3>Usage</h3>
+    <ul>
+      <li>From Bootstrap only the grid (<code>container</code>, <code>row</code>, about 20 <code>col-*</code> classes) and <code>d-*</code> display classes are used; <code>bootstrap.scss</code> already builds the grid with Bootstrap mixins. <cite><code>src/index.html</code>, <code>src/css/styles/bootstrap.scss</code></cite></li>
+      <li>The SCSS calls <code>media-breakpoint-down</code> 76 times and <code>media-breakpoint-up</code> once. <cite><code>src/css/styles/*.scss</code></cite></li>
+      <li>About 100 jQuery calls in 14 modules; the most used are <code>addClass</code>/<code>removeClass</code>, <code>each</code>, <code>find</code>, <code>css</code>, <code>attr</code>, events, 5 <code>$.ajax</code>, <code>Deferred</code>/<code>when</code>, one <code>animate</code>. <cite><code>src/js/*.js</code></cite></li>
+      <li>Swiper drives two sliders: services (4 slides, navigation links, scrollbar) and testimonials (3 slides, centred, dots, autoplay below 768 px, rewind, click to slide). <cite><code>src/js/slides.js</code></cite></li>
+      <li>Fonts: Google Fonts CSS with 12 faces (200-900, italics) through <code>@import</code>; the CSS uses weights 600 and 900, italic, and the defaults 400 and 700. <cite><code>src/css/main.scss:1</code>, <code>src/css/styles/*.scss</code></cite></li>
+      <li>The footer uses 5 Font Awesome icons from a custom icon font in eot, svg, ttf and woff. <cite><code>src/index.html</code>, <code>src/css/font-awesome/</code></cite></li>
+      <li><code>index.html</code> loads <code>gtag.js</code> for <code>UA-133236513-1</code>; Universal Analytics stopped processing data on 1 July 2023. <cite><code>src/index.html:23-29</code></cite></li>
+      <li><code>lib/session.js</code> 0.4.1 (2012) collects visitor data for the own tracking. <cite><code>lib/session.js</code>, <code>src/js/userInfo.js</code></cite></li>
+      <li>The interaction, tracking and screenshot tests cover the sliders, the form, the menu and the tracking calls. <cite><code>e2e/tests/</code></cite></li>
+    </ul>
+  </section>
+
+  <section id="out-of-scope">
+    <h2>Out of scope</h2>
+    <ul>
+      <li>Lint tools (ESLint, stylelint): development only, not shipped.</li>
+      <li>Vite: the build itself.</li>
+      <li>Changing the content or the design beyond what an item needs.</li>
+      <li>Automatic FTP deployment (separate spec).</li>
+    </ul>
+  </section>
+
+  <section id="decisions">
+    <h2>Decision log</h2>
+
+    <spec-decision did="D1" round="1" from="Q1" topic="Libraries">
+      <p class="q">Bootstrap (only the grid and display utilities)?</p>
+      <spec-option value="A" label="Own grid in SCSS" recommended chosen>About 80 lines: <code>.container</code>, <code>.row</code>, the 20 column classes and the <code>d-*</code> classes the HTML uses, plus a <code>media-breakpoint-down/up</code> mixin with the same breakpoints. The look stays identical; <code>bootstrap.scss</code> already builds the grid itself.</spec-option>
+      <spec-option value="B" label="Keep Bootstrap">No work, but a library of which a few percent is used, and its Sass warnings stay.</spec-option>
+      <p class="why">Identical look with about 80 lines of own SCSS; the grid is already built with Bootstrap mixins only.</p>
+    </spec-decision>
+
+    <spec-decision did="D2" round="1" from="Q2" topic="Libraries" superseded-by="D10">
+      <p class="q">jQuery?</p>
+      <spec-option value="A" label="Plain DOM and fetch" recommended>About 100 calls in 14 modules: classes, attributes, events, <code>$.ajax</code> to <code>fetch</code>, <code>Deferred</code>/<code>when</code> to promises, <code>animate</code> scroll to <code>scrollTo({ behavior: 'smooth' })</code>. Same behaviour, the interaction and tracking tests check it. About 79 kB less JS.</spec-option>
+      <spec-option value="B" label="Keep jQuery">No work, the biggest library in the bundle stays.</spec-option>
+      <spec-option value="other" label="Other" chosen></spec-option>
+      <p class="note">Would Alpine.js simplify it?</p>
+      <p class="why">The note asks whether Alpine.js would simplify the code; the comparison and the decision follow in <a href="#D10">D10</a>.</p>
+    </spec-decision>
+
+    <spec-decision did="D3" round="1" from="Q3" topic="Libraries" superseded-by="D11">
+      <p class="q">Swiper (services and testimonials sliders)?</p>
+      <spec-option value="A" label="CSS scroll-snap + own JS" recommended>Swiping comes from the browser (<code>scroll-snap</code>), own JS adds the navigation links, the active state, the dots and the tracking events. The first screen of both sliders looks the same; small differences during swiping are possible.</spec-option>
+      <spec-option value="B" label="Keep Swiper">Proven behaviour, but the largest dependency after jQuery, and the reason for the esbuild CSS minifier (its <code>translateZ(0)</code>).</spec-option>
+      <spec-option value="other" label="Other" chosen></spec-option>
+      <p class="note">What is the gain in lines? In size?</p>
+      <p class="why">The note asks for the gain in lines and size; the numbers and the decision follow in <a href="#D11">D11</a>.</p>
+    </spec-decision>
+
+    <spec-decision did="D4" round="1" from="Q6" topic="Assets">
+      <p class="q">Google Fonts?</p>
+      <spec-option value="A" label="Self-host the used faces" recommended chosen>woff2 files in the repo (the e2e fixtures already have them), only the weights the CSS uses. No request to Google (a GDPR topic in the EU), no blocking <code>@import</code> of external CSS.</spec-option>
+      <spec-option value="B" label="Keep Google Fonts">No change; the browser keeps loading 12 faces from Google.</spec-option>
+      <p class="why">No request to Google and no external CSS import; only the faces the CSS uses.</p>
+    </spec-decision>
+
+    <spec-decision did="D5" round="1" from="Q7" topic="Tracking">
+      <p class="q">Google Analytics <code>UA-133236513-1</code>?</p>
+      <spec-option value="A" label="Remove" recommended chosen>Universal Analytics stopped collecting data on 1 July 2023, so the script loads for nothing. The own tracking (<code>api/t.php</code>, <code>s.php</code>) stays.</spec-option>
+      <spec-option value="B" label="Replace with GA4">Analytics again, but a measurement ID, a new cookie consent question and a third-party script.</spec-option>
+      <p class="why">Universal Analytics no longer collects data, so the script only costs a request.</p>
+    </spec-decision>
+
+    <spec-decision did="D6" round="1" from="Q8" topic="Assets">
+      <p class="q">Font Awesome icon font (5 icons in the footer)?</p>
+      <spec-option value="A" label="Inline SVG" recommended chosen>The 5 icons as SVG in <code>index.html</code>; the font files (eot, svg, ttf, woff) and their CSS go away. Sharper icons, no extra request.</spec-option>
+      <spec-option value="B" label="Keep the icon font">No change.</spec-option>
+      <p class="why">Five icons do not need a font in four formats.</p>
+    </spec-decision>
+
+    <spec-decision did="D7" round="1" from="Q9" topic="Tracking">
+      <p class="q"><code>lib/session.js</code> (vendored, 682 lines, from 2012)?</p>
+      <spec-option value="A" label="Keep" recommended chosen>The tracking database views read the fields it produces; replacing it risks breaking them for a file Dependabot does not see anyway.</spec-option>
+      <spec-option value="B" label="Own code with the same fields">About 40 lines for the fields the site sends; less code, but every field has to match what the views expect.</spec-option>
+      <p class="why">The tracking views depend on its fields, and Dependabot does not see the file anyway.</p>
+    </spec-decision>
+
+    <spec-decision did="D8" round="1" from="Q10" topic="Build">
+      <p class="q">Sass?</p>
+      <spec-option value="A" label="Keep Sass" recommended chosen>2366 lines of SCSS with 77 breakpoint mixin calls and a few <code>darken</code>/<code>lighten</code>; rewriting them is a change of the styles, not a small simplification.</spec-option>
+      <spec-option value="B" label="Plain CSS with native nesting">No Sass and its deprecation warnings, but every mixin becomes a literal media query and every colour function a fixed value.</spec-option>
+      <p class="why">Rewriting 2366 lines of SCSS is a style change, not a small simplification.</p>
+    </spec-decision>
+
+    <spec-decision did="D9" round="1" from="Q11" topic="Process">
+      <p class="q">How is the work split and checked?</p>
+      <spec-option value="A" label="One commit per item, screenshots unchanged" recommended chosen>As in the dependency upgrade: <code>e2e/run.sh</code> after every commit without updating baselines; a baseline changes only after the user accepts the diff (expected for the slider and the icons).</spec-option>
+      <spec-option value="B" label="One commit for everything">Faster, but a diff is hard to trace to one item.</spec-option>
+      <p class="why">Each item can be traced on a diff; baselines change only after acceptance.</p>
+    </spec-decision>
+    <spec-decision did="D10" round="2" from="Q12" topic="Libraries">
+      <p class="q">jQuery: plain DOM or Alpine.js?</p>
+      <spec-option value="A" label="Plain DOM and fetch" recommended chosen>About 100 calls rewritten one to one; the line count stays about the same. Minus 79.5 kB, no library at all.</spec-option>
+      <spec-option value="B" label="Alpine.js">Declarative <code>x-data</code>/<code>x-on</code> in the HTML fits the menu, the cookie banner and the form labels, but not tracking, the API calls or the sliders, which stay plain JS anyway. Minus only 23.5 kB, a new dependency, and logic moves into <code>index.html</code>.</spec-option>
+      <spec-option value="C" label="Keep jQuery">No work.</spec-option>
+      <p class="why">Removes the whole library (79.5 kB) with about the same amount of code; Alpine.js would save only 23.5 kB and still leave most code in plain JS.</p>
+    </spec-decision>
+
+    <spec-decision did="D11" round="2" from="Q13" topic="Libraries">
+      <p class="q">Swiper: own slider with these numbers?</p>
+      <spec-option value="A" label="CSS scroll-snap + own JS" recommended chosen>Estimated about 120 lines of JS and 40 of SCSS instead of today's 131, so roughly +30 own lines for minus 95 kB. The first screen of both sliders looks the same; small differences during swiping are possible.</spec-option>
+      <spec-option value="B" label="Keep Swiper">Proven behaviour, but almost half of the JS, and the reason for esbuild as the CSS minifier.</spec-option>
+      <p class="why">About 30 more own lines for minus 95 kB of JS and CSS, almost half of the bundle.</p>
+    </spec-decision>
+
+    <spec-decision did="D12" round="2" from="Q4" topic="Libraries">
+      <p class="q">What can the own slider drop?</p>
+      <spec-option value="A" label="Testimonial autoplay on phones" recommended chosen>The testimonials no longer move by themselves every 5 s; less code and no tracking exception for autoplay.</spec-option>
+      <spec-option value="B" label="Testimonial dots on phones">A partly visible next slide already shows there is more.</spec-option>
+      <spec-option value="C" label="Services scrollbar">The navigation links above the slider already show the active service.</spec-option>
+      <p class="why">Less slider code and no autoplay exception in the testimonial tracking; dots and the services scrollbar stay.</p>
+    </spec-decision>
+
+    <spec-decision did="D13" round="2" from="Q5" topic="Build">
+      <p class="q">CSS processing without Swiper?</p>
+      <spec-option value="A" label="Lightning CSS, drop autoprefixer and esbuild" recommended chosen>Vite's Lightning CSS adds prefixes from <code>browserslist</code> and minifies; without Swiper's <code>translateZ(0)</code> the reason for esbuild is gone. Three packages and <code>postcss.config.js</code> less.</spec-option>
+      <spec-option value="B" label="Keep PostCSS and esbuild">No change in the build.</spec-option>
+      <p class="why">Without Swiper the <code>translateZ(0)</code> problem is gone, so Lightning CSS can prefix and minify; three packages and <code>postcss.config.js</code> less.</p>
+    </spec-decision>
+  </section>
+
+  <section id="prompt">
+    <h2>Prompt</h2>
+    <spec-prompt file=".agents/docs/specs/2026-12-14-fewer-dependencies.html"></spec-prompt>
+  </section>
+
+</main>
+</body>
+</html>
