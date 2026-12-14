@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="html-spec" content="1">
+  <title>Less JavaScript: CSS and HTML instead of scripts</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <script defer src="assets/global-components.js"></script>
+  <script defer src="assets/local-components.js"></script>
+</head>
+<body>
+<main>
+
+  <spec-header date="2026-12-14" status="decided">
+    <h1>Less JavaScript: CSS and HTML instead of scripts</h1>
+    <p>Replace scripts that compute layout or rebuild browser features with plain CSS and HTML, and drop decorations, accepting small screenshot changes where needed.</p>
+  </spec-header>
+
+  <section id="context">
+    <h2>Context</h2>
+    <p>After removing the libraries the site has 786 lines of own JS. A good part of it computes layout or rebuilds what the browser does by itself today, and some exists only so the screenshots stay pixel-identical with the old build. Accepting small visual changes, this code can move to CSS and HTML.</p>
+  </section>
+
+  <section id="facts">
+    <h2>Facts</h2>
+    <ul>
+      <li>Own JS: 786 lines; the largest files are <code>layout.js</code> (141), <code>slides.js</code> (136), <code>formValidation.js</code> (82), <code>userInfo.js</code> (67), <code>dom.js</code> (58). <cite><code>wc -l src/js/*.js</code></cite></li>
+      <li><code>setBannerHeight</code>, <code>setDotsPosition</code> and helpers take 62 lines; they run on load and on every resize through <code>debounce</code> (12 lines). <cite><code>src/js/layout.js</code>, <code>src/index.js</code></cite></li>
+      <li>The form submit is an <code>&lt;a role="button"&gt;</code>; validation checks name 2-50 characters (the message says 2-40), a regex e-mail, a message up to 10000 characters (empty allowed) and the checkbox. <cite><code>src/index.html:468-500</code>, <code>src/js/formValidation.js</code></cite></li>
+      <li>The e2e tests expect 3 fields with <code>.js-invalid</code> and shown <code>.invalid-feedback</code> after an empty submit. <cite><code>e2e/tests/interactions.spec.ts:35-36</code></cite></li>
+      <li>Floating labels: <code>raiseInputLabel</code>, 25 lines, sets classes and an inline colour on focus and blur. <cite><code>src/js/layout.js</code></cite></li>
+      <li>15 <code>.l-dot</code> elements move with the mouse in <code>movingDots.js</code> (20 lines). <cite><code>src/index.html</code>, <code>src/js/movingDots.js</code></cite></li>
+      <li>6 images use <code>data-src</code>; <code>loadLazyImgs</code> sets <code>src</code> for all of them on page ready. <cite><code>src/index.html</code>, <code>src/js/layout.js</code></cite></li>
+      <li>Tracking (<code>analitics.js</code>, <code>api.js</code>, <code>sectionsTracking.js</code>, <code>trackingData.js</code>, <code>userData.js</code>, <code>userInfo.js</code>, about 300 lines) and <code>lib/session.js</code> feed the tracking database views. <cite><code>src/js/</code>, fewer dependencies spec D7</cite></li>
+      <li>Phone screenshots allow 0.1% different pixels, desktop 5%. <cite><code>e2e/playwright.config.ts</code></cite></li>
+    </ul>
+  </section>
+
+  <section id="out-of-scope">
+    <h2>Out of scope</h2>
+    <ul>
+      <li>Tracking code and <code>lib/session.js</code>.</li>
+      <li>The slider itself (scroll snap stays); only its scrollbar is a question.</li>
+      <li>The grid and the Sass setup.</li>
+      <li>Content and design changes beyond what an item needs.</li>
+    </ul>
+  </section>
+
+  <section id="decisions">
+    <h2>Decision log</h2>
+    <spec-decision did="D1" round="1" from="Q1" topic="Process">
+      <p class="q">How are screenshot changes handled?</p>
+      <spec-option value="A" chosen label="One commit per item, diffs reviewed" recommended>Each item is a commit; when its screenshots change, the implementation stops, shows the report, and the baselines change only after the user accepts.</spec-option>
+      <spec-option value="B" label="Screenshots must stay identical">An item that changes the screenshots is dropped. Safe, but most items below would go.</spec-option>
+      <p class="why">Most items change the screenshots a little; reviewing each diff keeps the changes visible without blocking the work.</p>
+    </spec-decision>
+
+    <spec-decision did="D2" round="1" from="Q2" topic="Layout">
+      <p class="q">Banner height and dot positions computed in JS?</p>
+      <spec-option value="A" chosen label="CSS clamp() with vh and vw" recommended>The banner height (window height kept between half and twice the width, at least 568 px, at most 1440 px) and the dot offsets in CSS; <code>setupBanner</code>, the resize handler and <code>debounce</code> go. The minimum based on the hero height becomes a fixed value, so very short screens may differ.</spec-option>
+      <spec-option value="B" label="Keep the JS">Identical behaviour, about 75 lines stay.</spec-option>
+      <p class="why">CSS does the same calculation without a resize handler; a fixed minimum on very short screens is an acceptable difference.</p>
+    </spec-decision>
+
+    <spec-decision did="D3" round="1" from="Q3" topic="Form">
+      <p class="q">Contact form validation?</p>
+      <spec-option value="A" chosen label="Native constraints, own messages" recommended><code>required</code>, <code>minlength</code>/<code>maxlength</code>, <code>type="email"</code> and a required checkbox; a <code>&lt;button&gt;</code> submit, <code>checkValidity()</code>, and a <code>was-validated</code> class on the form so CSS shows the existing messages for <code>:invalid</code> fields. About 15 lines of JS instead of 82.</spec-option>
+      <spec-option value="B" label="Native browser messages">Even less code, but the browser's own bubbles replace the styled messages and the look changes most.</spec-option>
+      <spec-option value="C" label="Keep the own validation">No change.</spec-option>
+      <p class="why">The browser checks the constraints, the styled messages stay, and most of the validation code goes.</p>
+    </spec-decision>
+
+    <spec-decision did="D4" round="1" from="Q4" topic="Form">
+      <p class="q">Floating form labels?</p>
+      <spec-option value="A" chosen label="CSS :focus and :placeholder-shown" recommended>An empty <code>placeholder=" "</code> on the fields and CSS raise the label while a field has focus or a value; 25 lines of JS and the inline label colour go.</spec-option>
+      <spec-option value="B" label="Keep the JS">No change.</spec-option>
+      <p class="why">CSS raises the label on focus or value without any script.</p>
+    </spec-decision>
+
+    <spec-decision did="D5" round="1" from="Q5" topic="Decoration">
+      <p class="q">Dots that follow the mouse?</p>
+      <spec-option value="A" label="Drop the effect" recommended>The 15 dots stay where they are; 20 lines and a <code>mousemove</code> handler that writes 15 transforms on every move go.</spec-option>
+      <spec-option value="B" chosen label="Keep it">The small parallax effect stays.</spec-option>
+      <p class="why">The parallax effect stays; it is part of the look of the page.</p>
+    </spec-decision>
+
+    <spec-decision did="D6" round="1" from="Q6" topic="Layout">
+      <p class="q">Smooth scrolling to sections?</p>
+      <spec-option value="A" chosen label="CSS scroll-behavior" recommended><code>scroll-behavior: smooth</code> on the page and <code>scroll-margin-top</code> for the fixed navigation; 15 lines go. Anchor links then also update the URL hash.</spec-option>
+      <spec-option value="B" label="Keep the JS">No change.</spec-option>
+      <p class="why">The browser scrolls smoothly by itself and the fixed navigation is handled by scroll-margin-top.</p>
+    </spec-decision>
+
+    <spec-decision did="D7" round="1" from="Q7" topic="Layout">
+      <p class="q">Mobile menu height?</p>
+      <spec-option value="A" chosen label="CSS 100dvh" recommended><code>height: calc(100dvh - navigation height)</code>; <code>setMobileMenuFullscreen</code> and its resize call go.</spec-option>
+      <spec-option value="B" label="Keep the JS">No change.</spec-option>
+      <p class="why">dvh follows the visible viewport, so the script and its resize call are not needed.</p>
+    </spec-decision>
+
+    <spec-decision did="D8" round="1" from="Q8" topic="Assets">
+      <p class="q">Lazy images?</p>
+      <spec-option value="A" chosen label="loading=&quot;lazy&quot;" recommended>The 6 images get <code>src</code> and <code>loading="lazy"</code> instead of <code>data-src</code>; <code>loadLazyImgs</code> goes. Today the script loads them all right after the page is ready, so this also really defers them.</spec-option>
+      <spec-option value="B" label="Keep the JS">No change.</spec-option>
+      <p class="why">Native lazy loading replaces the script and really defers the images.</p>
+    </spec-decision>
+
+    <spec-decision did="D9" round="1" from="Q9" topic="Decoration">
+      <p class="q">Services slider scrollbar?</p>
+      <spec-option value="A" label="Keep it" recommended>Kept in the previous spec (fewer dependencies, D12); about 25 lines stay.</spec-option>
+      <spec-option value="B" chosen label="Drop it">The navigation links above already show the active service; its JS and CSS go.</spec-option>
+      <p class="why">The navigation links already show the active service, so the scrollbar adds code without information; this reverses D12 of the fewer dependencies spec.</p>
+    </spec-decision>
+
+    <spec-decision did="D10" round="1" from="Q10" topic="Layout">
+      <p class="q">The jQuery-equal size helpers in <code>dom.js</code>?</p>
+      <spec-option value="A" chosen label="Plain DOM sizes" recommended><code>offsetHeight</code>, <code>clientWidth</code> and <code>getBoundingClientRect()</code> in what still measures (section tracking, and the banner or menu if kept); about 25 lines go. Values may differ by a fraction of a pixel.</spec-option>
+      <spec-option value="B" label="Keep them">Exact jQuery values.</spec-option>
+      <p class="why">Fractions of a pixel no longer matter once screenshots may change after review.</p>
+    </spec-decision>
+  </section>
+
+  <section id="prompt">
+    <h2>Prompt</h2>
+    <spec-prompt file=".agents/docs/specs/2026-12-14-less-javascript.html"></spec-prompt>
+  </section>
+
+
+</main>
+</body>
+</html>
