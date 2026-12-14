@@ -1,0 +1,222 @@
+{
+  "title": "Codeloop.eu",
+  "lang": "pl",
+  "meta": [
+    {
+      "key": "viewport",
+      "content": "width=device-width, initial-scale=1.0"
+    },
+    {
+      "key": "description",
+      "content": "Fresh software by experienced developers. Full Product and App Development, Migration & Integration, Team Augmentation."
+    },
+    {
+      "key": "keywords",
+      "content": "codeloop, codeloop.eu, webdev, web development, software, software house, software development, software developers, app development, application development, application, apps, remote team, programming, frontend, front end, front-end, backend, back-end, back end, design, UX, java, scala, kotlin, Spring boot, spring, PostgreSQL, mongoDB, docker, cloud, google cloud, kubernetes, k8s, amazon cloud, aws, heroku, javascript, react, angular, node, node.js"
+    },
+    {
+      "key": "author",
+      "content": "codeloop.eu"
+    },
+    {
+      "key": "og:type",
+      "content": "website"
+    },
+    {
+      "key": "og:title",
+      "content": "codeloop.eu"
+    },
+    {
+      "key": "og:description",
+      "content": "Fresh software by experienced developers."
+    },
+    {
+      "key": "og:url",
+      "content": "https://codeloop.eu"
+    },
+    {
+      "key": "og:image",
+      "content": "https://codeloop.eu/img/open-graph.jpg"
+    }
+  ],
+  "links": [
+    {
+      "rel": "canonical",
+      "href": "https://codeloop.eu/"
+    },
+    {
+      "rel": "manifest",
+      "href": "/manifest.json"
+    },
+    {
+      "rel": "shortcut icon",
+      "href": "./img/favicon-codeloop.ico"
+    },
+    {
+      "rel": "apple-touch-icon",
+      "href": "https://codeloop.eu/img/codeloop-apple-icon.png"
+    },
+    {
+      "rel": "stylesheet",
+      "href": "/assets/index.css"
+    }
+  ],
+  "anchors": [
+    {
+      "href": "#",
+      "text": ""
+    },
+    {
+      "href": "#what-we-do",
+      "text": "What we do"
+    },
+    {
+      "href": "#how-we-do-it",
+      "text": "How we do it"
+    },
+    {
+      "href": "#about-us",
+      "text": "About us"
+    },
+    {
+      "href": "#contact",
+      "text": "Contact"
+    },
+    {
+      "href": "tel:+48513636893",
+      "text": "+48 513 636 893"
+    },
+    {
+      "href": "mailto:contact@codeloop.eu",
+      "text": "contact@codeloop.eu"
+    },
+    {
+      "href": "#contact",
+      "text": "Estimate Project"
+    },
+    {
+      "href": "#contact",
+      "text": "Estimate Project"
+    },
+    {
+      "href": "#contact",
+      "text": "Estimate your project"
+    },
+    {
+      "href": "#contact",
+      "text": "Let's talk"
+    },
+    {
+      "href": "#contact",
+      "text": "Let's talk"
+    },
+    {
+      "href": "#contact",
+      "text": "Let's talk"
+    },
+    {
+      "href": "#contact",
+      "text": "Let's talk"
+    },
+    {
+      "href": "#contact",
+      "text": "Let's talk"
+    },
+    {
+      "href": "#contact",
+      "text": "Let's talk"
+    },
+    {
+      "href": "#contact",
+      "text": "Let's talk"
+    },
+    {
+      "href": "#contact",
+      "text": "Let's talk"
+    },
+    {
+      "href": "mailto:contact@codeloop.eu",
+      "text": "contact@codeloop.eu"
+    },
+    {
+      "href": "/static/privacy-policy.pdf",
+      "text": "Privacy Policy"
+    },
+    {
+      "href": "#what-we-do",
+      "text": "What we do"
+    },
+    {
+      "href": "#how-we-do-it",
+      "text": "How we do it"
+    },
+    {
+      "href": "#about-us",
+      "text": "About us"
+    },
+    {
+      "href": "#contact",
+      "text": "Contact"
+    },
+    {
+      "href": "/static/privacy-policy.pdf",
+      "text": "Privacy Policy"
+    },
+    {
+      "href": "/static/terms-of-use.pdf",
+      "text": "Terms of Use"
+    },
+    {
+      "href": "/static/cookie-policy.pdf",
+      "text": "Cookie and Local Storage Policy"
+    },
+    {
+      "href": "https://www.flaticon.com/packs/project-management-4/3",
+      "text": "Prosymbols"
+    },
+    {
+      "href": "https://www.flaticon.com/",
+      "text": "www.flaticon.com"
+    },
+    {
+      "href": "http://creativecommons.org/licenses/by/3.0/",
+      "text": "CC 3.0 BY"
+    },
+    {
+      "href": "https://www.facebook.com/codeloop.eu/",
+      "text": ""
+    },
+    {
+      "href": "https://www.instagram.com/codeloop.eu/",
+      "text": ""
+    },
+    {
+      "href": "https://twitter.com/CodeloopEu",
+      "text": ""
+    },
+    {
+      "href": "https://github.com/codeloopeu",
+      "text": ""
+    },
+    {
+      "href": "https://www.linkedin.com/company/codeloop-eu/about/",
+      "text": ""
+    },
+    {
+      "href": "https://www.flaticon.com/packs/project-management-4/3",
+      "text": "Prosymbols"
+    },
+    {
+      "href": "https://www.flaticon.com/",
+      "text": "www.flaticon.com"
+    },
+    {
+      "href": "http://creativecommons.org/licenses/by/3.0/",
+      "text": "CC 3.0 BY"
+    },
+    {
+      "href": "/static/cookie-policy.pdf",
+      "text": "Cookie and Local Storage Policy"
+    }
+  ]
+}

@@ -2,49 +2,38 @@
   "name": "codeloop.eu",
   "version": "1.0.0",
   "description": "codeloop.eu",
+  "private": true,
+  "type": "module",
   "scripts": {
-    "start": "webpack-dev-server --mode development --watch-poll",
-    "build": "cross-env NODE_ENV=production webpack --mode production",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint . && stylelint \"src/css/**/*.scss\""
   },
   "author": "codeloop.eu",
   "license": "ISC",
+  "engines": {
+    "node": ">=26"
+  },
+  "packageManager": "pnpm@12.27.0",
+  "browserslist": [
+    "defaults"
+  ],
   "devDependencies": {
-    "@babel/core": "7.7.x",
-    "@babel/preset-env": "7.7.x",
-    "autoprefixer": "9.7.x",
-    "babel-loader": "8.0.x",
-    "copy-webpack-plugin": "5.1.x",
-    "cross-env": "6.0.x",
-    "css-loader": "3.4.x",
-    "eslint": "6.8.x",
-    "eslint-config-airbnb": "18.0.x",
-    "eslint-loader": "3.0.x",
-    "eslint-plugin-import": "2.19.x",
-    "eslint-plugin-jsx-a11y": "6.2.x",
-    "eslint-plugin-react": "7.17.x",
-    "file-loader": "5.0.x",
-    "html-webpack-plugin": "3.2.x",
-    "imagemin-mozjpeg": "8.0.x",
-    "imagemin-webpack-plugin": "2.4.x",
-    "mini-css-extract-plugin": "0.9.x",
-    "node-sass": "4.13.x",
-    "optimize-css-assets-webpack-plugin": "5.0.x",
-    "postcss-loader": "3.0.x",
-    "sass-loader": "8.0.x",
-    "stylelint": "12.0.x",
-    "stylelint-config-primer": "9.0.x",
-    "stylelint-webpack-plugin": "1.1.x",
-    "uglifyjs-webpack-plugin": "2.2.x",
-    "webpack": "4.41.x",
-    "webpack-cli": "3.3.x",
-    "webpack-dev-server": "3.10.x"
+    "@eslint/js": "^10.0.1",
+    "@stylistic/eslint-plugin": "^6.1.0",
+    "autoprefixer": "^10.7.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "sass": "^1.109.0",
+    "stylelint": "^18.2.0",
+    "stylelint-config-standard-scss": "^18.0.0",
+    "vite": "^8.4.3"
   },
   "dependencies": {
-    "@primer/css": "14.1.x",
-    "bootstrap": "4.4.x",
-    "jquery": "3.5.x",
-    "popper.js": "1.16.x",
-    "swiper": "5.2.x"
+    "bootstrap": "^5.3.9",
+    "jquery": "^4.1.0",
+    "swiper": "^14.5.0"
   }
 }

@@ -45,7 +45,7 @@
     }
   }
 
-  @include media-breakpoint-down(lg) {
+  @include media-breakpoint-down(xl) {
     &--violet-top {
       transform: translate(-90%, 10%);
     }
@@ -59,13 +59,13 @@
     }
   }
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     &--violet-top {
       transform: translate(-92%, -10%);
     }
   }
 
-  @include media-breakpoint-down(sm) {
+  @include media-breakpoint-down(md) {
     &--violet-top {
       transform: translate(-96%, -5%);
     }

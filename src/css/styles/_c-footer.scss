@@ -1,7 +1,7 @@
 .l-footer {
   padding: 1.5rem 0;
 
-  @include media-breakpoint-down(xs) {
+  @include media-breakpoint-down(sm) {
     padding: 1rem 0;
   }
 }
@@ -77,7 +77,7 @@
     }
   }
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     &__primary {
       height: auto;
     }
@@ -102,7 +102,7 @@
     }
   }
 
-  @include media-breakpoint-down(xs) {
+  @include media-breakpoint-down(sm) {
     &__copy,
     &__policy-link,
     &__company-data {

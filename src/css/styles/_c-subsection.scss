@@ -1,11 +1,11 @@
 .l-subsection {
   padding: 3rem 0;
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     padding: 2rem 0;
   }
 
-  @include media-breakpoint-down(xs) {
+  @include media-breakpoint-down(sm) {
     padding: 1rem 0;
   }
 }
@@ -57,7 +57,7 @@
     margin: 4rem auto;
   }
 
-  @include media-breakpoint-down(lg) {
+  @include media-breakpoint-down(xl) {
     &__description {
       width: 85%;
 
@@ -67,7 +67,7 @@
     }
   }
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     &__title {
       font-size: 1.4rem;
 
@@ -86,7 +86,7 @@
     }
   }
 
-  @include media-breakpoint-down(sm) {
+  @include media-breakpoint-down(md) {
     &__description {
       width: 100%;
       text-align: justify;
@@ -97,7 +97,7 @@
     }
   }
 
-  @include media-breakpoint-down(xs) {
+  @include media-breakpoint-down(sm) {
     &__title {
       font-size: 1.2rem;
 

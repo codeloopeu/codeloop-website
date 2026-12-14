@@ -7,7 +7,7 @@
     margin: 0 0.5rem;
   }
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     padding: 0 0.4rem 0.1rem;
     margin-right: 0.25rem;
   }
@@ -40,7 +40,7 @@
       border-color: $col-dark-green;
     }
   }
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     font-size: 0.8rem;
   }
 }

@@ -78,7 +78,7 @@
     left: 88%;
   }
 
-  @include media-breakpoint-down(sm) {
+  @include media-breakpoint-down(md) {
     &--top-a-3 {
       top: 160%;
       left: 10%;
@@ -100,7 +100,7 @@
     }
   }
 
-  @include media-breakpoint-down(xs) {
+  @include media-breakpoint-down(sm) {
     &--bottom-1 {
       top: -60%;
       left: 8%;
@@ -187,7 +187,7 @@
     height: 6px;
   }
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     width: 7px;
     height: 7px;
     box-shadow: 0 0 1px rgba(0, 0, 0, 0.4);
@@ -208,7 +208,7 @@
     }
   }
 
-  @include media-breakpoint-down(xs) {
+  @include media-breakpoint-down(sm) {
     width: 6px;
     height: 6px;
 

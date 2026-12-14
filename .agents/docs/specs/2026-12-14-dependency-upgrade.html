@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="html-spec" content="1">
+  <title>Dependency upgrade and the move from yarn to pnpm</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <script defer src="assets/global-components.js"></script>
+  <script defer src="assets/local-components.js"></script>
+</head>
+<body>
+<main>
+
+  <spec-header date="2026-12-14" status="implemented">
+    <h1>Dependency upgrade and the move from yarn to pnpm</h1>
+    <p>Bring Node, the build tooling and the site libraries from their 2019 versions to current ones, and move from yarn 1 to pnpm. Every step must pass the safety net from <a href="2026-12-14-regression-safety-net.html">2026-12-14-regression-safety-net</a> without changing the screenshot baselines. Dependabot and automatic deployment get separate specs.</p>
+  </spec-header>
+
+  <section id="context">
+    <h2>Context</h2>
+    <p>The safety net is in place: tests of the build output, interactions, tracking and per-section screenshots with baselines from the old build. Next is the upgrade of the dependencies themselves and the move from yarn 1 to pnpm, the user's everyday package manager. Later, separate specs: Dependabot and automatic FTP deployment.</p>
+  </section>
+
+  <section id="facts">
+    <h2>Facts</h2>
+    <h3>Versions</h3>
+    <table>
+      <thead><tr><th>Package</th><th>Now</th><th>Latest</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td><code>webpack</code> / <code>webpack-cli</code> / <code>webpack-dev-server</code></td><td>4.41 / 3.3 / 3.10</td><td>5.113 / 7.3 / 6.2</td><td></td></tr>
+        <tr><td><code>node-sass</code></td><td>4.13</td><td>9.0</td><td>deprecated, successor <code>sass</code> 1.109</td></tr>
+        <tr><td><code>sass-loader</code> / <code>css-loader</code> / <code>postcss-loader</code></td><td>8.0 / 3.4 / 3.0</td><td>17.1 / 7.1 / 8.2</td><td></td></tr>
+        <tr><td><code>mini-css-extract-plugin</code> / <code>html-webpack-plugin</code> / <code>copy-webpack-plugin</code></td><td>0.9 / 3.2 / 5.1</td><td>2.10 / 5.6 / 14.0</td><td></td></tr>
+        <tr><td><code>uglifyjs-webpack-plugin</code> / <code>optimize-css-assets-webpack-plugin</code></td><td>2.2 / 5.0</td><td>2.2 / 6.0</td><td>unmaintained; successors <code>terser-webpack-plugin</code> 5.6, <code>css-minimizer-webpack-plugin</code> 8.0</td></tr>
+        <tr><td><code>file-loader</code></td><td>5.0</td><td>6.2</td><td>replaced by asset modules in webpack 5</td></tr>
+        <tr><td><code>eslint-loader</code></td><td>3.0</td><td>4.0</td><td>deprecated, successor <code>eslint-webpack-plugin</code> 6.0</td></tr>
+        <tr><td><code>imagemin-webpack-plugin</code> / <code>imagemin-mozjpeg</code></td><td>2.4 / 8.0</td><td>2.4 / 10.0</td><td>plugin unmaintained; successor <code>image-minimizer-webpack-plugin</code> 5.0</td></tr>
+        <tr><td><code>@babel/core</code> / <code>@babel/preset-env</code> / <code>babel-loader</code></td><td>7.7 / 7.7 / 8.0</td><td>8.1 / 8.1 / 10.1</td><td></td></tr>
+        <tr><td><code>autoprefixer</code></td><td>9.7</td><td>10.7</td><td></td></tr>
+        <tr><td><code>eslint</code> / <code>eslint-config-airbnb</code></td><td>6.8 / 18.0</td><td>10.17 / 19.0.4</td><td>airbnb does not support ESLint 9+</td></tr>
+        <tr><td><code>stylelint</code> / <code>stylelint-config-primer</code> / <code>stylelint-webpack-plugin</code></td><td>12.0 / 9.0 / 1.1</td><td>18.2 / 11.1 / 5.1</td><td>primer config deprecated</td></tr>
+        <tr><td><code>cross-env</code></td><td>6.0</td><td>10.1</td><td></td></tr>
+        <tr><td><code>bootstrap</code></td><td>4.4</td><td>5.3.9</td><td></td></tr>
+        <tr><td><code>jquery</code></td><td>3.5</td><td>4.1</td><td></td></tr>
+        <tr><td><code>swiper</code></td><td>5.2</td><td>14.5</td><td></td></tr>
+        <tr><td><code>popper.js</code></td><td>1.16</td><td>1.16.1</td><td>deprecated, successor <code>@popperjs/core</code></td></tr>
+        <tr><td><code>@primer/css</code></td><td>14.1</td><td>22.3</td><td>unused</td></tr>
+        <tr><td><code>vite</code></td><td>–</td><td>8.4</td><td></td></tr>
+      </tbody>
+    </table>
+    <p class="muted">Source: <code>package.json</code>, <code>npm view &lt;package&gt; version deprecated</code>, 2026-12-14.</p>
+    <h3>Code and build</h3>
+    <ul>
+      <li>Package manager: yarn 1 (<code>yarn.lock</code>, 1345 entries), no <code>engines</code> or <code>packageManager</code>. No yarn locally; pnpm 10, 11 and 12 in mise. <cite><code>package.json</code>, <code>mise ls</code></cite></li>
+      <li>Bootstrap: only <code>functions</code>, <code>variables</code>, <code>mixins</code>, <code>grid</code> and <code>utilities</code> are imported. The SCSS has 76 calls of <code>media-breakpoint-down()</code> and 1 of <code>media-breakpoint-up()</code>; the HTML uses only grid and <code>d-*</code> classes, none of the classes renamed in 5 (<code>no-gutters</code>, <code>ml-*</code>, <code>float-left</code> etc.). <cite><code>src/css/styles/bootstrap.scss</code>, <code>grep</code> in <code>src/</code></cite></li>
+      <li>Bootstrap 5 shifts <code>media-breakpoint-down()</code> one breakpoint down and adds the <code>xxl</code> breakpoint (1400 px), which would widen the container at 1440 px from 1140 to 1320 px. <cite>Bootstrap 5 migration guide</cite></li>
+      <li><code>src/index.js</code> calls <code>require('bootstrap')</code>, but the HTML has no <code>data-toggle</code>/<code>data-target</code> and the JS calls no Bootstrap plugin. <code>@primer/css</code> is not imported anywhere. <cite><code>grep</code> in <code>src/</code>, <code>lib/</code>, <code>webpack.config.js</code></cite></li>
+      <li>jQuery: selectors and events, <code>$.ajax</code> (5×), <code>$.Deferred</code> (2×), <code>$.when</code>, <code>.hover()</code>; none of them was removed in jQuery 4. <cite><code>src/js/</code></cite></li>
+      <li>Swiper: two sliders in <code>src/js/slides.js</code> (scrollbar; pagination, loop, autoplay, <code>breakpointsInverse</code>), the <code>.swiper-container</code> class in the HTML and <code>_swiper.scss</code> (4 places), CSS from <code>~swiper/css/swiper.min.css</code>. Swiper 14 needs registered modules, uses the <code>.swiper</code> class and has no <code>breakpointsInverse</code>. <cite><code>src/js/slides.js</code>, <code>src/css/main.scss</code></cite></li>
+      <li>Webpack also runs Babel on <code>node_modules/(dom7|swiper)</code>; there is no <code>browserslist</code>, so the code goes to ES5. <cite><code>webpack.config.js</code></cite></li>
+      <li>Webpack copies <code>api/</code> (PHP), <code>img/</code>, <code>static/</code>, <code>.htaccess</code>, <code>sitemap.xml</code>, <code>robots.txt</code> and <code>manifest.json</code> into <code>dist/</code> unchanged; <code>slides.js</code> builds <code>img/…</code> paths at runtime. <cite><code>webpack.config.js</code>, <code>src/js/slides.js</code></cite></li>
+      <li>Images are optimised by <code>imagemin-webpack-plugin</code> (mozjpeg quality 50, optipng), whose native binaries break the build on arm64. <cite><code>webpack.config.js</code>, safety net spec</cite></li>
+      <li>Dart Sass deprecates <code>@import</code> (removal in Dart Sass 3); Bootstrap 5.3 itself still uses <code>@import</code>. The site has 27 SCSS files. <cite>Sass documentation, <code>src/css/</code></cite></li>
+      <li>The <code>site</code> stage of <code>e2e/Dockerfile</code> uses <code>node:12</code> and <code>yarn</code>. <code>e2e/</code> has its own <code>package.json</code> and <code>package-lock.json</code> (npm). <cite><code>e2e/</code></cite></li>
+      <li>Node 25+ no longer ships Corepack, so pnpm has to be installed in the image separately (e.g. <code>npm install -g pnpm@…</code>). <cite>Node 25 release notes</cite></li>
+    </ul>
+  </section>
+
+  <section id="out-of-scope">
+    <h2>Out of scope</h2>
+    <ul>
+      <li>Dependabot (separate spec).</li>
+      <li>Automatic FTP deployment (separate spec), including removing old hashed files from the server.</li>
+      <li>Rewriting site code beyond what the new versions require (e.g. removing jQuery, changing the look).</li>
+      <li><code>lib/session.js</code> (vendored library from 2012) and Font Awesome 4 in <code>src/css/font-awesome/</code>: files in the repo, not dependencies.</li>
+      <li>Google Analytics <code>UA-…</code> in <code>index.html</code>.</li>
+      <li>Migrating the site SCSS to <code>@use</code> (with Bootstrap 6, <a href="#D18">D18</a>).</li>
+    </ul>
+  </section>
+
+  <section id="decisions">
+    <h2>Decision log</h2>
+
+    <spec-decision did="D1" round="1" from="Q1" topic="Tooling">
+      <p class="q">Which package manager?</p>
+      <spec-option value="A" label="pnpm" recommended chosen>The user's default tool (mise has 10, 11 and 12). Fast, strict (no access to undeclared packages), well supported by Dependabot. Version pinned in <code>packageManager</code> in <code>package.json</code>, <code>pnpm-lock.yaml</code> instead of <code>yarn.lock</code>.</spec-option>
+      <spec-option value="B" label="npm">Ships with every Node image, nothing to install. Slower and looser than pnpm.</spec-option>
+      <spec-option value="C" label="yarn 4 (berry)">Modern yarn, but a different approach (PnP, <code>.yarnrc.yml</code>), and Corepack is gone from Node 25+, so it has to be installed separately anyway.</spec-option>
+      <p class="why">The user's default tool, strict and fast, well supported by Dependabot.</p>
+    </spec-decision>
+
+    <spec-decision did="D2" round="1" from="Q2" topic="Tooling">
+      <p class="q">Which Node version do we build on?</p>
+      <spec-option value="A" label="Node 26 (Active LTS)" recommended chosen>LTS since October 2026, supported until April 2029. Already in mise locally. Pinned in <code>.node-version</code> (read by mise and other version managers) and in <code>engines</code>, image <code>node:26</code> in Docker and CI.</spec-option>
+      <spec-option value="B" label="Node 24 (Maintenance LTS)">Supported until April 2028. No advantage over 26, and it has to be upgraded again sooner.</spec-option>
+      <p class="why">The current LTS, supported until April 2029, already installed locally.</p>
+    </spec-decision>
+
+    <spec-decision did="D3" round="1" from="Q3" topic="Build">
+      <p class="q">Do we stay with webpack or move to Vite?</p>
+      <spec-option value="A" label="webpack 5 with current plugins" recommended>The same configuration in a new version: <code>sass</code> instead of <code>node-sass</code>, asset modules instead of <code>file-loader</code>, <code>terser</code> and <code>css-minimizer</code> instead of <code>uglifyjs</code> and <code>optimize-css-assets</code>. The <code>dist/</code> output can stay file for file the same, so the safety net checks it most precisely. About 15 packages to maintain.</spec-option>
+      <spec-option value="B" label="Vite" chosen>Less configuration and about 5 packages (fewer Dependabot PRs), Sass built in. But a different <code>dist/</code> structure (hashed names in <code>assets/</code>); PHP, <code>.htaccess</code> and <code>img/</code> have to move to <code>public/</code>. A bigger change at once, the file list snapshot to be updated knowingly.</spec-option>
+      <p class="why">Less configuration and fewer packages to maintain (fewer Dependabot PRs). The change of the <code>dist/</code> structure is accepted knowingly; details in round 2.</p>
+    </spec-decision>
+
+    <spec-decision did="D4" round="1" from="Q4" topic="Build" outcome="dropped">
+      <p class="q">Do the file names and paths in dist/ stay the same?</p>
+      <spec-option value="A" label="Yes, unchanged" recommended><code>bundle.js</code>, <code>main.css</code>, fonts and images from CSS in <code>dist/src/…</code> as today. The file list snapshot does not change, and no orphaned files stay on the server.</spec-option>
+      <spec-option value="B" label="Hashed JS and CSS names">E.g. <code>bundle.[contenthash].js</code>. Browsers take the new version right after a deploy, but old files stay on the server and the file list snapshot has to change.</spec-option>
+      <spec-option value="C" label="Tidy up asset paths">E.g. <code>dist/assets/</code> instead of <code>dist/src/css/…</code>. Cleaner, but a structural change, not an upgrade.</spec-option>
+      <p class="why">The question applied only to webpack; after choosing Vite (<a href="#D3">D3</a>) the file names are covered by round 2 (<a href="#D16">D16</a>).</p>
+    </spec-decision>
+
+    <spec-decision did="D5" round="1" from="Q5" topic="Libraries" amended-by="D20">
+      <p class="q">What about Bootstrap (4.4 today, only grid and utilities from the SCSS)?</p>
+      <spec-option value="A" label="Bootstrap 5, look unchanged" recommended chosen>Current, supported version. The 76 <code>media-breakpoint-down()</code> calls shifted by one breakpoint, <code>xxl</code> disabled in <code>$container-max-widths</code> and <code>$grid-breakpoints</code>. The screenshots must come out identical.</spec-option>
+      <spec-option value="B" label="Bootstrap 4.6 (last 4.x)">The smallest change, but Bootstrap 4 gets no fixes since 2023, and Dependabot will propose 5.</spec-option>
+      <spec-option value="C" label="Remove Bootstrap, own grid">No dependency, but rewriting the grid and utilities is a code change, not an upgrade.</spec-option>
+      <p class="why">A current, supported version with an identical look: shifted <code>media-breakpoint-down()</code> calls and <code>xxl</code> disabled.</p>
+    </spec-decision>
+
+    <spec-decision did="D6" round="1" from="Q6" topic="Libraries">
+      <p class="q">What about jQuery (3.5 today)?</p>
+      <spec-option value="A" label="jQuery 4" recommended chosen>Current version. The removed APIs are not used, so the code should need no changes.</spec-option>
+      <spec-option value="B" label="jQuery 3.7 (last 3.x)">Safest, but Dependabot will propose 4.</spec-option>
+      <spec-option value="C" label="Remove jQuery, vanilla JS">A smaller bundle, but rewriting 14 modules, not an upgrade.</spec-option>
+      <p class="why">The APIs removed in jQuery 4 are not used, so the code should need no changes.</p>
+    </spec-decision>
+
+    <spec-decision did="D7" round="1" from="Q7" topic="Libraries" amended-by="D21">
+      <p class="q">What about Swiper (5.2 today)?</p>
+      <spec-option value="A" label="Swiper 14" recommended chosen>Current version. Changes in <code>slides.js</code>, the HTML and the SCSS; behaviour and look are checked by the interaction tests and the screenshots.</spec-option>
+      <spec-option value="B" label="Stay on Swiper 5">No code changes, but a 2019 version without fixes, and Dependabot will keep bumping it.</spec-option>
+      <p class="why">Current version; the code changes are checked by the interaction tests and the screenshots.</p>
+    </spec-decision>
+
+    <spec-decision did="D8" round="1" from="Q8" topic="Build">
+      <p class="q">Which browsers do we support and what about Babel?</p>
+      <spec-option value="A" label="Remove Babel, modern browsers" recommended chosen>The site code is ES2015+, which runs in every supported browser. The bundler only minifies. Fewer packages and a smaller bundle. <code>browserslist: defaults</code> stays for autoprefixer.</spec-option>
+      <spec-option value="B" label="Babel 8 + browserslist defaults">Transpiles only what <code>defaults</code> lacks. Leaves room for new syntax, but more packages to maintain.</spec-option>
+      <p class="why">The site code runs in every supported browser without transpiling; fewer packages and a smaller bundle.</p>
+    </spec-decision>
+
+    <spec-decision did="D9" round="1" from="Q9" topic="Lint">
+      <p class="q">How do we lint JS (ESLint 6 + airbnb today)?</p>
+      <spec-option value="A" label="ESLint 10 + @eslint/js + @stylistic" recommended chosen>The official <code>recommended</code> rules and style rules from <code>@stylistic</code>, set so that the current code passes without reformatting. Few packages, all maintained.</spec-option>
+      <spec-option value="B" label="ESLint 10 + eslint-config-airbnb-extended">A community port of airbnb to flat config. Closer to the current rules, but a dependency on a smaller project.</spec-option>
+      <spec-option value="C" label="No ESLint">Fewer dependencies, but no quality check of the JS.</spec-option>
+      <p class="why">Official, maintained packages; the current code passes without reformatting.</p>
+    </spec-decision>
+
+    <spec-decision did="D10" round="1" from="Q10" topic="Lint">
+      <p class="q">Lint in the build or separately?</p>
+      <spec-option value="A" label="A separate pnpm lint script, in CI" recommended chosen>The build only builds, lint has its own step in the <code>E2E</code> workflow. A faster build and fewer bundler plugins.</spec-option>
+      <spec-option value="B" label="In the build as today">Through <code>eslint-webpack-plugin</code> and <code>stylelint-webpack-plugin</code>. Code with a lint error cannot be built, but the build depends on two more plugins.</spec-option>
+      <p class="why">The build only builds, lint has its own step in CI.</p>
+    </spec-decision>
+
+    <spec-decision did="D11" round="1" from="Q11" topic="Lint">
+      <p class="q">How do we lint SCSS (stylelint 12 + stylelint-config-primer today)?</p>
+      <spec-option value="A" label="stylelint-config-standard-scss" recommended chosen>The most popular SCSS configuration. Rules the current code breaks are turned off in the configuration, without reformatting the styles.</spec-option>
+      <spec-option value="B" label="@primer/stylelint-config">The successor of the current configuration, but aimed at Primer projects, which the site does not use.</spec-option>
+      <spec-option value="C" label="No stylelint">Fewer dependencies, no SCSS check.</spec-option>
+      <p class="why">The most popular SCSS configuration; rules broken by the current code are turned off, without reformatting.</p>
+    </spec-decision>
+
+    <spec-decision did="D12" round="1" from="Q12" topic="Build">
+      <p class="q">What about image optimisation?</p>
+      <spec-option value="A" label="Take the optimised images from the current build and remove imagemin" recommended chosen>The files from <code>dist/img</code> and <code>dist/src/img</code> of the old build replace the sources in <code>src/img</code>. Bytes identical to what is on the server today, so the screenshots do not change. The build has no native binaries, also on arm64. New images have to be optimised by hand before committing.</spec-option>
+      <spec-option value="B" label="image-minimizer-webpack-plugin + sharp">Optimisation stays in the build. But sharp encodes differently from mozjpeg, so the images come out different and the screenshots need knowing acceptance.</spec-option>
+      <spec-option value="C" label="No optimisation">Simplest, but bigger images than today go to the server.</spec-option>
+      <p class="why">Image bytes identical to what is on the server today, screenshots unchanged, a build without native binaries.</p>
+    </spec-decision>
+
+    <spec-decision did="D13" round="1" from="Q13" topic="Libraries">
+      <p class="q">Do we remove unused dependencies?</p>
+      <spec-option value="A" label="Yes, all of them" recommended chosen>Remove <code>@primer/css</code>, <code>popper.js</code>, the Bootstrap JS import and <code>cross-env</code>. Fewer packages to update and a smaller bundle.</spec-option>
+      <spec-option value="B" label="No, only bump versions">No code changes, but the dead packages stay.</spec-option>
+      <p class="why">Fewer packages to update and a smaller bundle.</p>
+    </spec-decision>
+
+    <spec-decision did="D14" round="1" from="Q14" topic="Tooling">
+      <p class="q">What about the e2e/ package?</p>
+      <spec-option value="A" label="Stays separate, also on pnpm" recommended chosen>One package manager in the whole repo, the tests still run in the Playwright image independently of the site. <code>pnpm-lock.yaml</code> instead of <code>package-lock.json</code> in <code>e2e/</code>.</spec-option>
+      <spec-option value="B" label="A shared pnpm workspace">One lockfile, <code>pnpm-workspace.yaml</code> with two packages. Fewer files, but the test image then needs the whole workspace.</spec-option>
+      <spec-option value="C" label="Stays on npm">No change in <code>e2e/</code>, but two package managers in the repo.</spec-option>
+      <p class="why">One package manager in the whole repo, the tests still independent of the site.</p>
+    </spec-decision>
+
+    <spec-decision did="D15" round="1" from="Q15" topic="Process" amended-by="D19">
+      <p class="q">How do we split the upgrade into steps?</p>
+      <spec-option value="A" label="One PR, one commit per step, e2e after each" recommended chosen>E.g. pnpm, then Node and the bundler, Sass, Bootstrap, jQuery, Swiper, lint, images. After every commit <code>e2e/run.sh</code> must pass without <code>--update-snapshots</code>. On a diff the implementation stops and shows the report, and the baselines change only after the user accepts. Easy to find the step that broke something.</spec-option>
+      <spec-option value="B" label="A separate PR per step">Each step on its own in CI and review, but a dozen PRs and constant rebases.</spec-option>
+      <spec-option value="C" label="One commit with everything">Fastest, but on a diff the cause is hard to find.</spec-option>
+      <p class="why">Easy to find the step that broke something; baselines change only after acceptance.</p>
+    </spec-decision>
+
+    <spec-decision did="D16" round="2" from="Q16" topic="Build">
+      <p class="q">How does Vite name the files in dist/?</p>
+      <spec-option value="A" label="Default: hash in assets/, inline below 4 kB" recommended chosen>The Vite convention, zero configuration. After a deploy browsers take the new version right away. Old hashed files stay on the server until the deployment removes them (a topic for the deployment spec).</spec-option>
+      <spec-option value="B" label="Hash in assets/, no inlining">As A, but every image and font stays a separate file (<code>assetsInlineLimit: 0</code>), closer to today's output. Slightly more requests.</spec-option>
+      <spec-option value="C" label="Fixed names as today">Rollup configuration produces <code>bundle.js</code> and <code>main.css</code> without a hash. No old files stay on the server, but browsers can keep the old version from cache.</spec-option>
+      <p class="why">The Vite convention without configuration, with cache busting after every deploy. The file list snapshot changes once, in the Vite step, and that change is accepted knowingly; the screenshots must stay unchanged.</p>
+    </spec-decision>
+
+    <spec-decision did="D17" round="2" from="Q17" topic="Build" amended-by="D24">
+      <p class="q">Where do the files copied without processing go?</p>
+      <spec-option value="A" label="src/public/ (Vite convention)" recommended chosen>Vite with <code>root: 'src'</code> copies <code>src/public/</code> into <code>dist/</code> as is. Files moved with <code>git mv</code>, history kept. No extra plugin.</spec-option>
+      <spec-option value="B" label="Stay in place + vite-plugin-static-copy">The <code>src/</code> structure unchanged, but one more package to maintain and a file list to configure.</spec-option>
+      <p class="why">The Vite convention without an extra plugin; <code>img/</code> stays under the same URL for the runtime paths in <code>slides.js</code>.</p>
+    </spec-decision>
+
+    <spec-decision did="D18" round="2" from="Q18" topic="Build" amended-by="D25">
+      <p class="q">What about <code>@import</code> in Sass?</p>
+      <spec-option value="A" label="Keep @import, silence the warnings" recommended chosen><code>silenceDeprecations</code> in the Sass configuration for <code>import</code>, <code>global-builtin</code>, <code>color-functions</code>. No changes in the 27 SCSS files; migration to <code>@use</code> together with Bootstrap 6.</spec-option>
+      <spec-option value="B" label="Own files on @use, Bootstrap on @import">Our code ready for Dart Sass 3, but mixing <code>@use</code> with Bootstrap on <code>@import</code> needs reworked imports of variables and mixins in every file.</spec-option>
+      <p class="why">Bootstrap 5.3 itself uses <code>@import</code>, so the warnings would come anyway; no changes in the SCSS files now, the migration waits for Bootstrap 6.</p>
+    </spec-decision>
+
+    <spec-decision did="D19" after-implementation="2026-12-14" topic="Process" amends="D15">
+      <p class="q">In which order do the steps go?</p>
+      <p class="choice">Images first, then pnpm, Node 26 and Vite in one step, then removing unused dependencies, Bootstrap, jQuery, Swiper, lint and the e2e package. One commit per step, <code>e2e/run.sh</code> green after each.</p>
+      <p class="why">pnpm 12 does not run on Node 12 and the old webpack toolchain does not run on Node 26, so pnpm, Node and the bundler cannot be separate steps. Committing the optimised images first removed imagemin before the toolchain change.</p>
+    </spec-decision>
+
+    <spec-decision did="D20" after-implementation="2026-12-14" topic="Libraries" amends="D5">
+      <p class="q">How does the Bootstrap 5 grid keep the Bootstrap 4 look?</p>
+      <p class="choice">Besides the shifted <code>media-breakpoint-down()</code> calls and the maps without xxl, <code>$grid-gutter-width</code> stays 30px and <code>bootstrap.scss</code> builds the grid itself instead of importing <code>bootstrap/scss/grid</code>: <code>.row</code> from <code>make-row</code>, gutters and <code>position: relative</code> only on the column classes (<code>%grid-column</code>), column sizes from <code>make-grid-columns</code>.</p>
+      <p class="why">Bootstrap 5 has a 24px gutter, styles every child of <code>.row</code> (<code>.row &gt; *</code>) and dropped <code>position: relative</code> on columns. The contact form is a <code>.row</code> with non-column children, and absolutely positioned labels depend on the relative columns; both changed the screenshots.</p>
+    </spec-decision>
+
+    <spec-decision did="D21" after-implementation="2026-12-14" topic="Libraries" amends="D7">
+      <p class="q">How does the testimonial slider work on Swiper 14?</p>
+      <p class="choice"><code>rewind: true</code> instead of <code>loop: true</code>. The <code>text.txt</code> baseline was updated after the user accepted it: it lost the 6 hidden clone slides Swiper 5 added to the DOM. The screenshots did not change.</p>
+      <p class="why">The Swiper 11+ loop moves slides instead of cloning them and needs at least 5 slides on desktop; with 3 testimonials the place left of the centred slide stayed empty. With rewind, autoplay on the phone jumps from the last testimonial back to the first, and a clicked edge slide on desktop is centred with an empty place next to it. The user chose this over duplicating slides with custom pagination.</p>
+    </spec-decision>
+
+    <spec-decision did="D22" after-implementation="2026-12-14" topic="Build">
+      <p class="q">How does Vite minify CSS?</p>
+      <p class="choice"><code>build.cssMinify: 'esbuild'</code>, with <code>esbuild</code> as a dev dependency.</p>
+      <p class="why">The default Lightning CSS minifier rewrites <code>transform: translateZ(0)</code> to <code>translate(0, 0)</code>, which drops GPU compositing and changed the text antialiasing in the services slider screenshots.</p>
+    </spec-decision>
+
+    <spec-decision did="D23" after-implementation="2026-12-14" topic="Tooling">
+      <p class="q">How are pnpm 12 policies and installation handled?</p>
+      <p class="choice">Build scripts of <code>@parcel/watcher</code>, <code>core-js-pure</code>, <code>swiper</code> and <code>esbuild</code> are denied in <code>allowBuilds</code> in <code>pnpm-workspace.yaml</code>; <code>minimumReleaseAgeExclude</code> lists <code>vite@8.4.3</code>. Docker images install pnpm with <code>npm install -g pnpm@12.27.0</code>; CI uses <code>pnpm/action-setup</code> and <code>actions/setup-node</code> with <code>.node-version</code>. <code>e2e/</code> has its own <code>pnpm-workspace.yaml</code>, so it is not part of the site workspace.</p>
+      <p class="why">pnpm 12 fails on unapproved build scripts, and none of them is needed. The Vite release was younger than the minimum release age. Node 25+ ships without Corepack.</p>
+    </spec-decision>
+
+    <spec-decision did="D24" after-implementation="2026-12-14" topic="Build" amends="D17">
+      <p class="q">Where do the images used only in CSS go?</p>
+      <p class="choice">The 7 images referenced only from SCSS moved to <code>src/css/img/</code>, so Vite hashes them into <code>dist/assets/</code> or inlines them (under 4 kB). Images used from HTML and JS stay in <code>src/public/img/</code>. Scripts are <code>dev</code>, <code>build</code>, <code>preview</code> and <code>lint</code>; <code>base</code> stays <code>/</code>.</p>
+      <p class="why">Images in <code>public/</code> are not processed, so <code>url()</code> in SCSS would not get hashed names (<a href="#D16">D16</a>). The e2e tests strip the 8-character hash from file names in the file list and in <code>&lt;link&gt;</code> hrefs, so the baselines do not change on every content change.</p>
+    </spec-decision>
+
+    <spec-decision did="D25" after-implementation="2026-12-14" topic="Build" amends="D18">
+      <p class="q">Which Sass deprecations are silenced?</p>
+      <p class="choice"><code>import</code>, <code>global-builtin</code>, <code>color-functions</code>, <code>if-function</code> and <code>slash-div</code>.</p>
+      <p class="why">Bootstrap 5.3 also triggers <code>if-function</code> and <code>slash-div</code> on the current Dart Sass.</p>
+    </spec-decision>
+
+    <spec-decision did="D26" after-implementation="2026-12-14" topic="Lint">
+      <p class="q">How are ESLint and stylelint set up so the current code passes?</p>
+      <p class="choice">ESLint lints <code>src/</code> and the config files and ignores <code>lib/</code>, <code>e2e/</code>, <code>src/public/</code>, <code>.agents/</code> and <code>.claude/</code>; <code>no-useless-assignment</code> and reporting of unused disable directives are off, and one directive was renamed to <code>@stylistic/comma-spacing</code>. stylelint turns off 10 rules the current SCSS breaks (listed in <code>stylelint.config.js</code>). <code>pnpm lint</code> runs both, and the E2E workflow runs it before <code>e2e/run.sh</code>.</p>
+      <p class="why"><code>lib/session.js</code> is a vendored library (out of scope). The old directives name airbnb rules that are no longer enabled. Turning rules off avoids reformatting the code (<a href="#D9">D9</a>, <a href="#D11">D11</a>).</p>
+    </spec-decision>
+  </section>
+
+  <section id="prompt">
+    <h2>Prompt</h2>
+    <spec-prompt file=".agents/docs/specs/2026-12-14-dependency-upgrade.html"></spec-prompt>
+  </section>
+
+</main>
+</body>
+</html>

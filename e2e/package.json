@@ -1,0 +1,12 @@
+{
+  "name": "codeloop-e2e",
+  "private": true,
+  "description": "End-to-end and screenshot tests of the built site in ../dist",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@types/node": "24.19.5"
+  }
+}

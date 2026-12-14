@@ -41,7 +41,7 @@
     font-size: 0.9rem !important;
   }
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     width: 280px;
     padding: 0.8rem;
     font-size: 1.2rem;

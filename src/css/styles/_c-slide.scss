@@ -30,11 +30,13 @@
   }
 
   &__scrollbar {
+    --swiper-scrollbar-top: 0;
+
     top: 0;
     height: 3px !important;
   }
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     &__title {
       font-size: 1.2rem;
     }
@@ -44,7 +46,7 @@
     }
   }
 
-  @include media-breakpoint-down(sm) {
+  @include media-breakpoint-down(md) {
     &__row {
       padding: 2rem 0 0;
     }

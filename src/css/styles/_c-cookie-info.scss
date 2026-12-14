@@ -33,11 +33,11 @@
     }
   }
 
-  @include media-breakpoint-down(lg) {
+  @include media-breakpoint-down(xl) {
     padding: 1rem;
   }
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     &__text {
       margin-bottom: 1.2rem;
     }
@@ -47,7 +47,7 @@
     }
   }
 
-  @include media-breakpoint-down(sm) {
+  @include media-breakpoint-down(md) {
     padding: 1rem 0;
 
     &__text {

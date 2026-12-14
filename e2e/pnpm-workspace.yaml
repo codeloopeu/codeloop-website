@@ -1,0 +1,1 @@
+# Own workspace root, so pnpm does not treat e2e/ as part of the site workspace one level up.

@@ -22,7 +22,7 @@
     left: calc(100% + 30px);
   }
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     width: 180px;
 
     &--1 {
@@ -42,7 +42,7 @@
     }
   }
 
-  @include media-breakpoint-down(xs) {
+  @include media-breakpoint-down(sm) {
     &--1 {
       left: calc(34px + 16px);
       width: 200px;
@@ -130,7 +130,7 @@
     }
   }
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     &__bullet {
       top: 1.3rem;
       left: -2.75rem;
@@ -163,7 +163,7 @@
     }
   }
 
-  @include media-breakpoint-down(xs) {
+  @include media-breakpoint-down(sm) {
     &__bullet {
       &--right {
         right: auto;
