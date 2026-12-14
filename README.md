@@ -4,21 +4,26 @@
 
 ## Technologies
 
-* JavaScript ES6
+* JavaScript ES2015+
 * Sass
 * HTML5
-* jQuery 3.3
-* Bootstrap 4.1
-* Webpack
-* eslint
-* stylelint
-* postcss and autoprefixer
-* imagemin-webpack-plugin
-* swiper
+* jQuery 4
+* Bootstrap 5 (grid and utilities only)
+* Swiper 14
+* Vite
+* ESLint and stylelint
+* PostCSS and autoprefixer
+* pnpm, Node 26
 
 ## Codestyle
 
-We use use [Airbnb JavaScript Style Guide](https://github.com/airbnb/javascript) for JavaScript and [Primer Stylelint Config](https://github.com/primer/primer/tree/master/tools/stylelint-config-primer) for Sass.
+ESLint with the recommended rules and [@stylistic](https://eslint.style/) (`eslint.config.js`) for JavaScript, [stylelint-config-standard-scss](https://github.com/stylelint-scss/stylelint-config-standard-scss) (`stylelint.config.js`) for Sass:
+
+```
+pnpm lint
+```
+
+Images are committed already optimised; optimise new ones by hand before committing.
 
 ## Git hooks
 
@@ -28,24 +33,28 @@ Enable the pre-commit hook that blocks committing credentials (`.user.ini`, `liq
 git config core.hooksPath .githooks
 ```
 
-## Webpack
+## Build
+
+Node version in `.node-version`, pnpm version in `packageManager` in `package.json`.
 
 ### Install dependencies
 
 ```
-yarn
+pnpm install
 ```
 
 ### Build
 
 ```
-yarn build
+pnpm build
 ```
+
+The site goes to `dist/`. Files in `src/public/` (PHP API, `.htaccess`, runtime images, PDFs) are copied as they are.
 
 ### Dev
 
 ```
-yarn start
+pnpm dev
 open http://localhost:3000/
 ```
 
