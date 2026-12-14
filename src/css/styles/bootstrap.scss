@@ -21,12 +21,13 @@ $grid-gutter-width: 30px;
 // Grid as in Bootstrap 4: gutters and position: relative only on column classes.
 // Bootstrap 5 styles every child of .row (.row > *), which breaks rows with non-column children.
 .row {
-  @include make-row();
+  @include make-row;
 }
 
 %grid-column {
+  @include make-col-ready;
+
   position: relative;
-  @include make-col-ready();
 }
 
 @each $breakpoint in map-keys($grid-breakpoints) {
@@ -44,7 +45,7 @@ $grid-gutter-width: 30px;
   }
 }
 
-@include make-grid-columns();
+@include make-grid-columns;
 
 @import "bootstrap/scss/utilities/api";
 

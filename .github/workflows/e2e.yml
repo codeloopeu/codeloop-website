@@ -20,7 +20,20 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Builds the site in node:12, lints the PHP files and runs the Playwright tests in the same image as locally.
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      # Builds the site in node:26, lints the PHP files and runs the Playwright tests in the same image as locally.
       - name: Build and test
         run: e2e/run.sh
 
