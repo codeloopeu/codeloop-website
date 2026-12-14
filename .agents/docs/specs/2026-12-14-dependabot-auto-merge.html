@@ -47,7 +47,6 @@
   <section id="out-of-scope">
     <h2>Out of scope</h2>
     <ul>
-      <li>Automatic FTP deployment (separate spec).</li>
       <li>Auto-merge for PRs from people.</li>
       <li>Changing the E2E tests or the screenshot tolerance.</li>
     </ul>
@@ -113,6 +112,17 @@
       <p class="q">How does <code>e2e/run.sh</code> read the Playwright version?</p>
       <p class="choice">With <code>sed</code> from the <code>"@playwright/test"</code> line of <code>e2e/package.json</code>, passed to <code>docker build</code> as <code>PLAYWRIGHT_VERSION</code>; <code>dependabot.yml</code> also ignores <code>mcr.microsoft.com/playwright</code> explicitly.</p>
       <p class="why">The host only needs Docker and a shell, no Node. The version is pinned exactly, so the value is the image tag. With a build argument in <code>FROM</code> Dependabot cannot read the tag anyway; the ignore makes that explicit.</p>
+    </spec-decision>
+    <spec-decision did="D9" after-implementation="2026-12-14" topic="Auto-merge">
+      <p class="q">Which status check does auto-merge wait for?</p>
+      <p class="choice"><code>test</code>: the workflow moved from <code>.github/workflows/e2e.yml</code> to <code>.github/workflows/ci.yml</code> (name <code>CI</code>) and its <code>e2e</code> job was renamed to <code>test</code>. The required status check on <code>main</code> must be changed from <code>e2e</code> to <code>test</code>.</p>
+      <p class="why">The workflow now also deploys, so the names <code>E2E</code> and <code>e2e</code> no longer described it. Auto-merge waits for the required check, so its name must follow the job.</p>
+    </spec-decision>
+
+    <spec-decision did="D10" after-implementation="2026-12-14" topic="Auto-merge">
+      <p class="q">Do merged Dependabot updates reach the server?</p>
+      <p class="choice">Not by themselves. The FTP deployment, out of scope at planning, is the <code>deploy</code> job in <code>.github/workflows/ci.yml</code>: it runs after <code>test</code> on a push to <code>main</code> or a manual run on <code>main</code>. Following <a href="#D6">D6</a>, merges made with <code>GITHUB_TOKEN</code> do not start it; a dependency update goes to the server with the next push to <code>main</code> or a manual run.</p>
+      <p class="why">Keeps <a href="#D6">D6</a> without a secret, and a person decides when dependency updates go live.</p>
     </spec-decision>
   </section>
 
