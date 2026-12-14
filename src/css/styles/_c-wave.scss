@@ -2,7 +2,7 @@
   position: relative;
   margin-top: 18rem;
 
-  @include media-breakpoint-down(sm) {
+  @include media-breakpoint-down(md) {
     margin-top: 12rem;
   }
 }
@@ -32,7 +32,7 @@
     background-image: linear-gradient($col-blue-faded, $col-violet-faded, $col-red-faded); /* stylelint-disable-line */
   }
 
-  @include media-breakpoint-down(lg) {
+  @include media-breakpoint-down(xl) {
     &__top-img {
       width: 130%;
       margin-left: -20%;

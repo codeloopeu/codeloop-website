@@ -3,11 +3,11 @@
   z-index: 1;
   padding: 4rem;
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     padding: 3rem 1rem;
   }
 
-  @include media-breakpoint-down(xs) {
+  @include media-breakpoint-down(sm) {
     padding: 3rem 0;
   }
 }
@@ -196,7 +196,7 @@
     }
   }
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     padding: 2rem;
 
     &__title {
@@ -244,7 +244,7 @@
     }
   }
 
-  @include media-breakpoint-down(xs) {
+  @include media-breakpoint-down(sm) {
     padding: 2rem 1rem;
 
     &__header {

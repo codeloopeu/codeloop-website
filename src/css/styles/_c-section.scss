@@ -1,11 +1,11 @@
 .l-section {
   padding: 4rem 0;
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     padding: 3rem 0;
   }
 
-  @include media-breakpoint-down(xs) {
+  @include media-breakpoint-down(sm) {
     padding: 2rem 0;
   }
 }
@@ -63,7 +63,7 @@
     }
   }
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     &__title {
       font-size: 2rem;
     }
@@ -73,7 +73,7 @@
     }
   }
 
-  @include media-breakpoint-down(sm) {
+  @include media-breakpoint-down(md) {
     &__title {
       &--right {
         text-align: left;
@@ -100,7 +100,7 @@
     }
   }
 
-  @include media-breakpoint-down(xs) {
+  @include media-breakpoint-down(sm) {
     &__title {
       font-size: 1.5rem;
     }

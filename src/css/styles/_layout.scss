@@ -4,7 +4,7 @@
 
 .l-container-padding {
 
-  @include media-breakpoint-down(xs) {
+  @include media-breakpoint-down(sm) {
     padding-right: 1rem;
     padding-left: 1rem;
   }

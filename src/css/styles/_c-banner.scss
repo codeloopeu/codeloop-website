@@ -9,11 +9,11 @@
     width: 100%;
   }
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     margin-bottom: 2rem;
   }
 
-  @include media-breakpoint-down(xs) {
+  @include media-breakpoint-down(sm) {
     margin-bottom: 1rem;
   }
 
@@ -71,7 +71,7 @@
     }
   }
 
-  @include media-breakpoint-down(lg) {
+  @include media-breakpoint-down(xl) {
     background-position: 65% 100%;
     background-size: auto 120%;
 
@@ -86,7 +86,7 @@
     }
   }
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     &__title {
       margin-bottom: 2rem;
       font-size: 2.4rem;
@@ -98,13 +98,13 @@
     }
   }
 
-  @include media-breakpoint-down(sm) {
+  @include media-breakpoint-down(md) {
     &__title {
       font-size: 2.3rem;
     }
   }
 
-  @include media-breakpoint-down(xs) {
+  @include media-breakpoint-down(sm) {
     background-position: 66% 100%;
 
     &__title {

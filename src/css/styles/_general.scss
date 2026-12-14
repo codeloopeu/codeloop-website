@@ -60,13 +60,13 @@ a {
   background: url("../img/agile__even-line.png");
   background-size: 100%;
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     left: calc(100% - 180px - 30px - 80px);
     width: 80px;
     height: 520px;
   }
 
-  @include media-breakpoint-down(xs) {
+  @include media-breakpoint-down(sm) {
     left: 10%;
     margin: 2rem 0;
   }

@@ -1,7 +1,7 @@
 .l-footer-nav {
   float: left;
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     margin-bottom: 1rem;
   }
 }
@@ -42,13 +42,13 @@
     }
   }
 
-  @include media-breakpoint-down(sm) {
+  @include media-breakpoint-down(md) {
     &__link {
       margin-right: 3rem;
     }
   }
 
-  @include media-breakpoint-down(xs) {
+  @include media-breakpoint-down(sm) {
     &__link {
       margin-right: 0.8rem;
       font-size: 0.8rem;

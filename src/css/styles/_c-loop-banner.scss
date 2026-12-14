@@ -11,17 +11,17 @@
     transform: translate(-15%, -35%) rotate(-1deg);
   }
 
-  @include media-breakpoint-down(lg) {
+  @include media-breakpoint-down(xl) {
     width: 110%;
     transform: translate(-15%, -35%) rotate(-1deg);
   }
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     width: 120%;
     transform: translate(-18%, -35%) rotate(-1deg);
   }
 
-  @include media-breakpoint-down(sm) {
+  @include media-breakpoint-down(md) {
     width: 150%;
     transform: translate(-25%, -40%) rotate(-1deg);
   }

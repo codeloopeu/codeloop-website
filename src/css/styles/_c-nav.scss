@@ -103,7 +103,7 @@
     }
   }
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     height: 60px;
 
     &__logo {
@@ -147,7 +147,7 @@
     }
   }
 
-  @include media-breakpoint-down(xs) {
+  @include media-breakpoint-down(sm) {
     &__menu {
       padding: 1rem 2rem;
     }
