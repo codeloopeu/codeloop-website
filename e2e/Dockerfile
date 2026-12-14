@@ -15,7 +15,7 @@ COPY lib lib
 COPY src src
 RUN pnpm build
 
-FROM php:8.3-cli AS php-lint
+FROM php:8.6-cli AS php-lint
 COPY --from=site /app/dist/api /api
 RUN find /api -name '*.php' -print0 | xargs -0 -n1 php -l && touch /php-lint-ok
 
