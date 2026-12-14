@@ -7,9 +7,10 @@ on:
       - main
   workflow_dispatch:
 
+# Pull requests cancel older runs; on main runs queue, so a deploy is never cut off halfway.
 concurrency:
   group: e2e-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -46,3 +47,29 @@ jobs:
             e2e/playwright-report
             e2e/test-results
           retention-days: 14
+
+      # Deploys the dist/ the tests just checked, only from main and only when everything above passed.
+      - name: Extract the tested build
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          container=$(docker create codeloop-e2e)
+          docker cp "$container:/site" dist
+          docker rm "$container"
+
+      - name: Deploy to FTP
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: s148.cyber-folks.pl
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./dist/
+          # The FTP account home is the codeloop.eu domain directory
+          server-dir: public_html/
+          # The server keeps the database password in api/.user.ini, so never overwrite or delete it.
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.DS_Store
+            **/.user.ini

@@ -56,6 +56,12 @@ pnpm dev
 open http://localhost:3000/
 ```
 
+## Deploy
+
+Every push to `main` deploys the site: after lint and the E2E tests pass, `.github/workflows/e2e.yml` uploads the tested `dist/` to the FTP server (FTPS, `s148.cyber-folks.pl`, `public_html/`). Only changed files are sent, and files removed from the build (old hashed assets) are deleted from the server. Run it by hand with "Run workflow" on `main` in GitHub Actions.
+
+Repository secrets: `FTP_USERNAME` and `FTP_PASSWORD` of the FTP account whose home is the codeloop.eu directory. The database password stays on the server in `api/.user.ini` and is never uploaded or deleted.
+
 ## Screenshots
 
 ### Desktop
