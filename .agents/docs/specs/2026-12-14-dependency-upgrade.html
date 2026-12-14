@@ -112,7 +112,7 @@
       <p class="why">The question applied only to webpack; after choosing Vite (<a href="#D3">D3</a>) the file names are covered by round 2 (<a href="#D16">D16</a>).</p>
     </spec-decision>
 
-    <spec-decision did="D5" round="1" from="Q5" topic="Libraries" amended-by="D20">
+    <spec-decision did="D5" round="1" from="Q5" topic="Libraries" amended-by="D20" superseded-by="D27">
       <p class="q">What about Bootstrap (4.4 today, only grid and utilities from the SCSS)?</p>
       <spec-option value="A" label="Bootstrap 5, look unchanged" recommended chosen>Current, supported version. The 76 <code>media-breakpoint-down()</code> calls shifted by one breakpoint, <code>xxl</code> disabled in <code>$container-max-widths</code> and <code>$grid-breakpoints</code>. The screenshots must come out identical.</spec-option>
       <spec-option value="B" label="Bootstrap 4.6 (last 4.x)">The smallest change, but Bootstrap 4 gets no fixes since 2023, and Dependabot will propose 5.</spec-option>
@@ -120,7 +120,7 @@
       <p class="why">A current, supported version with an identical look: shifted <code>media-breakpoint-down()</code> calls and <code>xxl</code> disabled.</p>
     </spec-decision>
 
-    <spec-decision did="D6" round="1" from="Q6" topic="Libraries">
+    <spec-decision did="D6" round="1" from="Q6" topic="Libraries" superseded-by="D28">
       <p class="q">What about jQuery (3.5 today)?</p>
       <spec-option value="A" label="jQuery 4" recommended chosen>Current version. The removed APIs are not used, so the code should need no changes.</spec-option>
       <spec-option value="B" label="jQuery 3.7 (last 3.x)">Safest, but Dependabot will propose 4.</spec-option>
@@ -128,14 +128,14 @@
       <p class="why">The APIs removed in jQuery 4 are not used, so the code should need no changes.</p>
     </spec-decision>
 
-    <spec-decision did="D7" round="1" from="Q7" topic="Libraries" amended-by="D21">
+    <spec-decision did="D7" round="1" from="Q7" topic="Libraries" amended-by="D21" superseded-by="D29">
       <p class="q">What about Swiper (5.2 today)?</p>
       <spec-option value="A" label="Swiper 14" recommended chosen>Current version. Changes in <code>slides.js</code>, the HTML and the SCSS; behaviour and look are checked by the interaction tests and the screenshots.</spec-option>
       <spec-option value="B" label="Stay on Swiper 5">No code changes, but a 2019 version without fixes, and Dependabot will keep bumping it.</spec-option>
       <p class="why">Current version; the code changes are checked by the interaction tests and the screenshots.</p>
     </spec-decision>
 
-    <spec-decision did="D8" round="1" from="Q8" topic="Build">
+    <spec-decision did="D8" round="1" from="Q8" topic="Build" amended-by="D31">
       <p class="q">Which browsers do we support and what about Babel?</p>
       <spec-option value="A" label="Remove Babel, modern browsers" recommended chosen>The site code is ES2015+, which runs in every supported browser. The bundler only minifies. Fewer packages and a smaller bundle. <code>browserslist: defaults</code> stays for autoprefixer.</spec-option>
       <spec-option value="B" label="Babel 8 + browserslist defaults">Transpiles only what <code>defaults</code> lacks. Leaves room for new syntax, but more packages to maintain.</spec-option>
@@ -150,7 +150,7 @@
       <p class="why">Official, maintained packages; the current code passes without reformatting.</p>
     </spec-decision>
 
-    <spec-decision did="D10" round="1" from="Q10" topic="Lint">
+    <spec-decision did="D10" round="1" from="Q10" topic="Lint" amended-by="D34">
       <p class="q">Lint in the build or separately?</p>
       <spec-option value="A" label="A separate pnpm lint script, in CI" recommended chosen>The build only builds, lint has its own step in the <code>E2E</code> workflow. A faster build and fewer bundler plugins.</spec-option>
       <spec-option value="B" label="In the build as today">Through <code>eslint-webpack-plugin</code> and <code>stylelint-webpack-plugin</code>. Code with a lint error cannot be built, but the build depends on two more plugins.</spec-option>
@@ -224,25 +224,25 @@
       <p class="why">pnpm 12 does not run on Node 12 and the old webpack toolchain does not run on Node 26, so pnpm, Node and the bundler cannot be separate steps. Committing the optimised images first removed imagemin before the toolchain change.</p>
     </spec-decision>
 
-    <spec-decision did="D20" after-implementation="2026-12-14" topic="Libraries" amends="D5">
+    <spec-decision did="D20" after-implementation="2026-12-14" topic="Libraries" amends="D5" superseded-by="D27">
       <p class="q">How does the Bootstrap 5 grid keep the Bootstrap 4 look?</p>
       <p class="choice">Besides the shifted <code>media-breakpoint-down()</code> calls and the maps without xxl, <code>$grid-gutter-width</code> stays 30px and <code>bootstrap.scss</code> builds the grid itself instead of importing <code>bootstrap/scss/grid</code>: <code>.row</code> from <code>make-row</code>, gutters and <code>position: relative</code> only on the column classes (<code>%grid-column</code>), column sizes from <code>make-grid-columns</code>.</p>
       <p class="why">Bootstrap 5 has a 24px gutter, styles every child of <code>.row</code> (<code>.row &gt; *</code>) and dropped <code>position: relative</code> on columns. The contact form is a <code>.row</code> with non-column children, and absolutely positioned labels depend on the relative columns; both changed the screenshots.</p>
     </spec-decision>
 
-    <spec-decision did="D21" after-implementation="2026-12-14" topic="Libraries" amends="D7">
+    <spec-decision did="D21" after-implementation="2026-12-14" topic="Libraries" amends="D7" superseded-by="D29">
       <p class="q">How does the testimonial slider work on Swiper 14?</p>
       <p class="choice"><code>rewind: true</code> instead of <code>loop: true</code>. The <code>text.txt</code> baseline was updated after the user accepted it: it lost the 6 hidden clone slides Swiper 5 added to the DOM. The screenshots did not change.</p>
       <p class="why">The Swiper 11+ loop moves slides instead of cloning them and needs at least 5 slides on desktop; with 3 testimonials the place left of the centred slide stayed empty. With rewind, autoplay on the phone jumps from the last testimonial back to the first, and a clicked edge slide on desktop is centred with an empty place next to it. The user chose this over duplicating slides with custom pagination.</p>
     </spec-decision>
 
-    <spec-decision did="D22" after-implementation="2026-12-14" topic="Build">
+    <spec-decision did="D22" after-implementation="2026-12-14" topic="Build" superseded-by="D30">
       <p class="q">How does Vite minify CSS?</p>
       <p class="choice"><code>build.cssMinify: 'esbuild'</code>, with <code>esbuild</code> as a dev dependency.</p>
       <p class="why">The default Lightning CSS minifier rewrites <code>transform: translateZ(0)</code> to <code>translate(0, 0)</code>, which drops GPU compositing and changed the text antialiasing in the services slider screenshots.</p>
     </spec-decision>
 
-    <spec-decision did="D23" after-implementation="2026-12-14" topic="Tooling">
+    <spec-decision did="D23" after-implementation="2026-12-14" topic="Tooling" amended-by="D32">
       <p class="q">How are pnpm 12 policies and installation handled?</p>
       <p class="choice">Build scripts of <code>@parcel/watcher</code>, <code>core-js-pure</code>, <code>swiper</code> and <code>esbuild</code> are denied in <code>allowBuilds</code> in <code>pnpm-workspace.yaml</code>; <code>minimumReleaseAgeExclude</code> lists <code>vite@8.4.3</code>. Docker images install pnpm with <code>npm install -g pnpm@12.27.0</code>; CI uses <code>pnpm/action-setup</code> and <code>actions/setup-node</code> with <code>.node-version</code>. <code>e2e/</code> has its own <code>pnpm-workspace.yaml</code>, so it is not part of the site workspace.</p>
       <p class="why">pnpm 12 fails on unapproved build scripts, and none of them is needed. The Vite release was younger than the minimum release age. Node 25+ ships without Corepack.</p>
@@ -254,7 +254,7 @@
       <p class="why">Images in <code>public/</code> are not processed, so <code>url()</code> in SCSS would not get hashed names (<a href="#D16">D16</a>). The e2e tests strip the 8-character hash from file names in the file list and in <code>&lt;link&gt;</code> hrefs, so the baselines do not change on every content change.</p>
     </spec-decision>
 
-    <spec-decision did="D25" after-implementation="2026-12-14" topic="Build" amends="D18">
+    <spec-decision did="D25" after-implementation="2026-12-14" topic="Build" amends="D18" amended-by="D33">
       <p class="q">Which Sass deprecations are silenced?</p>
       <p class="choice"><code>import</code>, <code>global-builtin</code>, <code>color-functions</code>, <code>if-function</code> and <code>slash-div</code>.</p>
       <p class="why">Bootstrap 5.3 also triggers <code>if-function</code> and <code>slash-div</code> on the current Dart Sass.</p>
@@ -264,6 +264,54 @@
       <p class="q">How are ESLint and stylelint set up so the current code passes?</p>
       <p class="choice">ESLint lints <code>src/</code> and the config files and ignores <code>lib/</code>, <code>e2e/</code>, <code>src/public/</code>, <code>.agents/</code> and <code>.claude/</code>; <code>no-useless-assignment</code> and reporting of unused disable directives are off, and one directive was renamed to <code>@stylistic/comma-spacing</code>. stylelint turns off 10 rules the current SCSS breaks (listed in <code>stylelint.config.js</code>). <code>pnpm lint</code> runs both, and the E2E workflow runs it before <code>e2e/run.sh</code>.</p>
       <p class="why"><code>lib/session.js</code> is a vendored library (out of scope). The old directives name airbnb rules that are no longer enabled. Turning rules off avoids reformatting the code (<a href="#D9">D9</a>, <a href="#D11">D11</a>).</p>
+    </spec-decision>
+
+    <spec-decision did="D27" after-implementation="2026-12-14" topic="Libraries">
+      <p class="q">What about Bootstrap?</p>
+      <p class="choice">Removed: an own grid in <code>src/css/styles/_grid.scss</code> keeps the mixin names and the Bootstrap 5 breakpoints (see <code>2026-12-14-fewer-dependencies</code>).</p>
+      <p class="why">Only the grid and four display classes were used.</p>
+    </spec-decision>
+
+    <spec-decision did="D28" after-implementation="2026-12-14" topic="Libraries">
+      <p class="q">What about jQuery?</p>
+      <p class="choice">Removed: plain DOM and <code>fetch</code> (see <code>2026-12-14-fewer-dependencies</code>).</p>
+      <p class="why">No runtime library is needed for the few DOM operations.</p>
+    </spec-decision>
+
+    <spec-decision did="D29" after-implementation="2026-12-14" topic="Libraries">
+      <p class="q">What about Swiper?</p>
+      <p class="choice">Removed: an own slider with CSS scroll-snap and a little JS (see <code>2026-12-14-fewer-dependencies</code>).</p>
+      <p class="why">Two simple sliders do not need a library.</p>
+    </spec-decision>
+
+    <spec-decision did="D30" after-implementation="2026-12-14" topic="Build">
+      <p class="q">How does Vite process and minify CSS?</p>
+      <p class="choice">With Lightning CSS (<code>css.transformer: 'lightningcss'</code>), which also adds the prefixes; <code>esbuild</code> was removed.</p>
+      <p class="why">One tool for prefixes and minification, no PostCSS.</p>
+    </spec-decision>
+
+    <spec-decision did="D31" after-implementation="2026-12-14" topic="Build" amends="D8">
+      <p class="q">Which browsers get CSS prefixes?</p>
+      <p class="choice">Vite's build target; the <code>browserslist</code> field in <code>package.json</code> was removed together with autoprefixer.</p>
+      <p class="why">Lightning CSS takes its targets from Vite.</p>
+    </spec-decision>
+
+    <spec-decision did="D32" after-implementation="2026-12-14" topic="Tooling" amends="D23">
+      <p class="q">Which build scripts are denied?</p>
+      <p class="choice"><code>allowBuilds</code> lists only <code>@parcel/watcher</code> and <code>core-js-pure</code>; <code>swiper</code> and <code>esbuild</code> are no longer dependencies.</p>
+      <p class="why">The list follows the dependencies.</p>
+    </spec-decision>
+
+    <spec-decision did="D33" after-implementation="2026-12-14" topic="Build" amends="D25">
+      <p class="q">Which Sass deprecations are silenced?</p>
+      <p class="choice"><code>import</code>, <code>global-builtin</code> and <code>color-functions</code>.</p>
+      <p class="why"><code>if-function</code> and <code>slash-div</code> came from the Bootstrap SCSS, which was removed.</p>
+    </spec-decision>
+
+    <spec-decision did="D34" after-implementation="2026-12-14" topic="Lint" amends="D10">
+      <p class="q">Where does lint run in CI?</p>
+      <p class="choice">In job <code>test</code> of <code>.github/workflows/ci.yml</code> (workflow <code>CI</code>), before <code>e2e/run.sh</code>; <a href="#D26">D26</a> refers to the same step.</p>
+      <p class="why">The E2E workflow was renamed when it started to deploy.</p>
     </spec-decision>
   </section>
 

@@ -168,21 +168,21 @@
       <p class="why">PHP is not executed: Playwright intercepts requests to <code>https://www.codeloop.eu/api/*.php</code> (<code>page.route</code>) and answers itself (e.g. <code>200</code> for a successful form, <code>500</code> for an error); the test checks what the page sent and how it reacted. <code>php -l</code> cheaply proves the PHP files survive the build and parse.</p>
     </spec-decision>
 
-    <spec-decision did="D14" round="2" from="Q14" topic="CI">
+    <spec-decision did="D14" round="2" from="Q14" topic="CI" amended-by="D24">
       <p class="q">When does the GitHub Actions workflow run?</p>
       <spec-option value="A" label="On every PR and push to master" recommended chosen>PRs are checked before merge, and a push to <code>master</code> shows whether the main branch is green. The Playwright report is uploaded as an artifact when the tests fail.</spec-option>
       <spec-option value="B" label="Only on PRs">Fewer runs, but a direct push to <code>master</code> is not checked.</spec-option>
       <p class="why">PRs are checked before merge and the state of <code>master</code> stays visible. In CI the build runs in <code>node:12</code> (native amd64 on <code>ubuntu-latest</code>) and the tests in the same Playwright image as locally (<a href="#D8">D8</a>).</p>
     </spec-decision>
 
-    <spec-decision did="D15" round="2" from="Q15" topic="CI">
+    <spec-decision did="D15" round="2" from="Q15" topic="CI" amended-by="D25">
       <p class="q">Do we require green tests to merge?</p>
       <spec-option value="A" label="Yes, a required status check" recommended chosen>Branch protection on <code>master</code> with the job required. The user sets it by hand in the repo settings; the implementation gives step-by-step instructions. Protects against merging a broken PR, including one from Dependabot.</spec-option>
       <spec-option value="B" label="No, informational only">A red check is visible but does not block the merge.</spec-option>
       <p class="why">A broken PR, including a Dependabot one, cannot be merged. The setting is changed by the user by hand, following the instructions from the implementation.</p>
     </spec-decision>
 
-    <spec-decision did="D16" after-implementation="2026-12-14" topic="Build">
+    <spec-decision did="D16" after-implementation="2026-12-14" topic="Build" amended-by="D26">
       <p class="q">How does <code>e2e/run.sh</code> get the code into Docker and the results out?</p>
       <p class="choice">A multi-stage <code>e2e/Dockerfile</code> built from the repo root: <code>site</code> (<code>node:12</code>, <code>yarn build</code>), <code>php-lint</code> and <code>tests</code> (Playwright image with <code>dist/</code> in <code>/site</code>). No bind mounts: the script runs the container, then copies <code>playwright-report</code>, <code>test-results</code> and the <code>*-snapshots</code> folders back with <code>docker cp</code>. <code>dist/</code> is served by a small Node script (<code>e2e/serve.js</code>) without extra dependencies.</p>
       <p class="why">Bind mounts are not available in every Docker setup (in the implementation session <code>/workspace</code> was not shared with Docker), while <code>docker build</code> and <code>docker cp</code> work everywhere, including CI, and the build stage is cached.</p>
@@ -194,25 +194,25 @@
       <p class="why">The old build only works on amd64 (imagemin binaries), and baselines made on amd64 match the <code>ubuntu-latest</code> runner exactly. A full local run takes about 2.5 minutes cold, under a minute with the cache.</p>
     </spec-decision>
 
-    <spec-decision did="D18" after-implementation="2026-12-14" topic="Network">
+    <spec-decision did="D18" after-implementation="2026-12-14" topic="Network" amended-by="D27">
       <p class="q">Which third-party requests are answered by mocks instead of being blocked?</p>
       <p class="choice">The site API (<code>www.codeloop.eu/api/*.php</code>, with CORS headers), <code>ipinfo.io</code> (a fixed fake location) and Google Fonts: Source Sans Pro (latin and latin-ext, 24 woff2 files, 492 kB) is committed in <code>e2e/fixtures/google-fonts/</code> and served for <code>fonts.googleapis.com</code> / <code>fonts.gstatic.com</code>. Everything else (Google Tag Manager, Google jsapi) is blocked.</p>
       <p class="why">Without the fonts the screenshots would show a fallback font instead of what users see; without the <code>ipinfo.io</code> mock the session call waits for a 3 s timeout. The font is under the OFL, so it can be committed.</p>
     </spec-decision>
 
-    <spec-decision did="D19" after-implementation="2026-12-14" topic="Screenshots" amends="D9">
+    <spec-decision did="D19" after-implementation="2026-12-14" topic="Screenshots" amends="D9" amended-by="D28">
       <p class="q">How large may the colour difference of a single pixel be?</p>
       <p class="choice"><code>threshold: 0.01</code> per pixel (Playwright default 0.2), together with <code>maxDiffPixelRatio: 0.001</code>.</p>
       <p class="why">A check with the default and with 0.05 let a change of the main green from <code>rgb(48, 185, 82)</code> to <code>rgb(48, 175, 82)</code> through; with 0.01 it fails 8 screenshots, while a 1-unit rounding difference after a Sass upgrade still passes.</p>
     </spec-decision>
 
-    <spec-decision did="D20" after-implementation="2026-12-14" topic="Screenshots" amends="D10">
+    <spec-decision did="D20" after-implementation="2026-12-14" topic="Screenshots" amends="D10" superseded-by="D29">
       <p class="q">How are the sliders frozen?</p>
       <p class="choice">Through the Swiper instances: the testimonial autoplay is stopped and both sliders are moved back to their initial slides without animation. <code>page.clock</code> only sets a fixed start date; time is not paused.</p>
       <p class="why">Pausing time would also stop the timers the page needs to finish loading, while stopping autoplay directly gives the same stable image without changing the site code.</p>
     </spec-decision>
 
-    <spec-decision did="D21" after-implementation="2026-12-14" topic="Scope">
+    <spec-decision did="D21" after-implementation="2026-12-14" topic="Scope" amended-by="D30">
       <p class="q">Which PHP version runs <code>php -l</code>?</p>
       <p class="choice"><code>php:8.3-cli</code>.</p>
       <p class="why">The server PHP version is not known from the repo; 8.3 is a current supported version, and a syntax check rarely depends on the minor version.</p>
@@ -224,10 +224,58 @@
       <p class="why">Behaviour that does not depend on the screen width is checked once, so the suite stays fast and each failure shows up once.</p>
     </spec-decision>
 
-    <spec-decision did="D23" after-implementation="2026-12-14" topic="CI">
+    <spec-decision did="D23" after-implementation="2026-12-14" topic="CI" superseded-by="D31">
       <p class="q">What does the CI workflow look like?</p>
       <p class="choice"><code>.github/workflows/e2e.yml</code>, workflow <code>E2E</code>, one job <code>e2e</code> on <code>ubuntu-latest</code> that runs <code>e2e/run.sh</code>; on failure it uploads <code>e2e/playwright-report</code> and <code>e2e/test-results</code> as the <code>playwright-report</code> artifact (14 days). Also <code>workflow_dispatch</code>, and a new push cancels the previous run on the same ref.</p>
       <p class="why">CI runs exactly the local command, so a green local run means a green CI run. The job name <code>e2e</code> is the status check to require in the branch protection (<a href="#D15">D15</a>).</p>
+    </spec-decision>
+
+    <spec-decision did="D24" after-implementation="2026-12-14" topic="CI" amends="D14">
+      <p class="q">On which branch does the workflow run for pushes?</p>
+      <p class="choice">On pushes to <code>main</code>: the default branch was renamed from <code>master</code>. Pull requests and manual runs as before.</p>
+      <p class="why">The workflow follows the default branch.</p>
+    </spec-decision>
+
+    <spec-decision did="D25" after-implementation="2026-12-14" topic="CI" amends="D15">
+      <p class="q">Which status check is required?</p>
+      <p class="choice"><code>test</code> on <code>main</code>: the job was renamed from <code>e2e</code> (see <code>2026-12-14-dependabot-auto-merge</code>, D9).</p>
+      <p class="why">The workflow now also deploys, so the job got a name that describes the check.</p>
+    </spec-decision>
+
+    <spec-decision did="D26" after-implementation="2026-12-14" topic="Build" amends="D16">
+      <p class="q">Which images build the site and run the tests?</p>
+      <p class="choice">The site stage builds with pnpm in <code>node:26</code>. The Playwright image tag comes from the <code>PLAYWRIGHT_VERSION</code> build argument, which <code>e2e/run.sh</code> reads from <code>@playwright/test</code> in <code>e2e/package.json</code>.</p>
+      <p class="why">Node 12 and yarn left with the dependency upgrade; the build argument keeps the image and the test runner on the same version when Dependabot updates Playwright.</p>
+    </spec-decision>
+
+    <spec-decision did="D27" after-implementation="2026-12-14" topic="Network" amends="D18">
+      <p class="q">Which third-party requests are answered by mocks?</p>
+      <p class="choice">Only the site API and ipinfo.io. The Google Fonts mock and its fixtures were removed: the fonts are self-hosted in <code>src/css/fonts/</code> (see <code>2026-12-14-fewer-dependencies</code>).</p>
+      <p class="why">The page no longer requests Google Fonts.</p>
+    </spec-decision>
+
+    <spec-decision did="D28" after-implementation="2026-12-14" topic="Screenshots" amends="D19">
+      <p class="q">How exactly must desktop screenshots match?</p>
+      <p class="choice">The desktop project allows <code>maxDiffPixelRatio: 0.05</code>; the phone keeps 0.001, both with <code>threshold: 0.01</code>. Chromium starts with flags that make pixels the same on every CPU: <code>--disable-skia-runtime-opts</code>, <code>--font-render-hinting=none</code>, <code>--disable-font-subpixel-positioning</code>, <code>--disable-lcd-text</code>, <code>--force-color-profile=srgb</code>.</p>
+      <p class="why">In CI Chromium sometimes draws desktop text outside composited layers at another sub-pixel offset, up to 4% of pixels; the phone screenshots still catch small colour changes.</p>
+    </spec-decision>
+
+    <spec-decision did="D29" after-implementation="2026-12-14" topic="Screenshots">
+      <p class="q">How are the sliders frozen?</p>
+      <p class="choice">They are not: the own scroll-snap slider has no autoplay (see <code>2026-12-14-fewer-dependencies</code>). The screenshot scroll uses <code>behavior: 'instant'</code> because the page has <code>scroll-behavior: smooth</code>, and lazy images are switched to eager before waiting for them.</p>
+      <p class="why">Swiper was removed, so there are no instances to stop.</p>
+    </spec-decision>
+
+    <spec-decision did="D30" after-implementation="2026-12-14" topic="Scope" amends="D21">
+      <p class="q">Which PHP version runs <code>php -l</code>?</p>
+      <p class="choice"><code>php:8.6-cli</code>, updated by Dependabot.</p>
+      <p class="why">The image is kept current with the other dependencies.</p>
+    </spec-decision>
+
+    <spec-decision did="D31" after-implementation="2026-12-14" topic="CI">
+      <p class="q">What does the CI workflow look like?</p>
+      <p class="choice"><code>.github/workflows/ci.yml</code>, workflow <code>CI</code>. Job <code>test</code>: <code>pnpm install</code>, <code>pnpm lint</code>, <code>e2e/run.sh</code>, and on failure the <code>playwright-report</code> artifact (14 days). On <code>main</code> (push or manual run) it copies the tested <code>dist/</code> out of the image as the <code>site</code> artifact (1 day), and job <code>deploy</code> uploads it with FTP-Deploy-Action over FTPS to <code>public_html/</code>, sending only changed files. A new push cancels the previous run only on pull requests; on <code>main</code> runs queue. The first deploy needed an empty <code>.ftp-deploy-sync-state.json</code> uploaded by hand, because the action fails when the file is missing (FTP-Deploy-Action issue #489).</p>
+      <p class="why">The server gets exactly the build the tests checked, and a deploy is never cancelled halfway.</p>
     </spec-decision>
   </section>
 

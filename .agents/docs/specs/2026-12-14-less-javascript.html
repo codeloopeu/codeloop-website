@@ -126,7 +126,7 @@
       <p class="why">The user rejected the phone screenshot without the scrollbar (<a href="#D1">D1</a>). The observer fixes a full-width drag in dev mode, where Vite adds the CSS after the script runs.</p>
     </spec-decision>
 
-    <spec-decision did="D12" after-implementation="2026-12-14" topic="Layout">
+    <spec-decision did="D12" after-implementation="2026-12-14" topic="Layout" superseded-by="D18">
       <p class="q">Banner height and dot positions computed in JS?</p>
       <p class="choice">The JS stays: <code>setupBanner</code>, the resize handler and <code>debounce</code>.</p>
       <p class="why">The user rejected the CSS version after reviewing its screenshot diff (<a href="#D1">D1</a>).</p>
@@ -160,6 +160,12 @@
       <p class="q">Which DOM sizes replace the helpers?</p>
       <p class="choice"><code>clientWidth</code>/<code>clientHeight</code> and <code>getBoundingClientRect().height</code>. In section tracking the section height now includes its padding (2-4rem top and bottom).</p>
       <p class="why">Fractional values like the helpers, without parsing computed styles; counting the padding as part of a visible section is acceptable for the tracking timers.</p>
+    </spec-decision>
+
+    <spec-decision did="D18" after-implementation="2026-12-14" topic="Layout">
+      <p class="q">Banner height and dot positions computed in JS?</p>
+      <p class="choice">In CSS. <code>.c-banner</code> has <code>height: clamp(min(50vw, 960px), 100svh, min(200vw, 3840px))</code>, the old per-breakpoint <code>min-height</code> (568-786px) and <code>max-height: 1440px</code>; the dots are placed in percent (<code>--1</code> <code>bottom: 72%</code>, <code>--2</code> <code>top: 45%</code>) and the sm+ <code>top: 20%</code> of the hero was removed. <code>setupBanner</code>, the resize handler and <code>src/js/debounce.js</code> are gone. The desktop <code>contact.png</code> baseline was updated after the user accepted it.</p>
+      <p class="why">The user accepted the CSS banner in a separate change (#102); the resize script and its debounce were the last layout code in JS.</p>
     </spec-decision>
   </section>
 
