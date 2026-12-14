@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="html-spec" content="1">
+  <title>Safety net before the upgrade: build output tests and screenshots</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <script defer src="assets/global-components.js"></script>
+  <script defer src="assets/local-components.js"></script>
+</head>
+<body>
+<main>
+
+  <spec-header date="2026-12-14" status="implemented">
+    <h1>Safety net before the upgrade: build output tests and screenshots</h1>
+    <p>Tests of the whole process (build, output in <code>dist/</code>, the page in a browser) and screenshot comparison, to detect whether the coming technology updates break anything. The first of several specs; the upgrade, Dependabot and automatic deployment get separate specs.</p>
+  </spec-header>
+
+  <section id="context">
+    <h2>Context</h2>
+    <p>The codeloop.eu repo has a toolchain from late 2019 (webpack 4, node-sass 4, Babel 7.7, Bootstrap 4, jQuery 3.5). A technology upgrade is planned, followed by Dependabot and automatic FTP deployment modelled on the bawiarenka repo. Before anything changes, a safety net is needed: tests that check the whole process and its output (not unit tests), and screenshots compared at every upgrade step.</p>
+    <p>The plan is split into separate specs. This one covers the safety net and the CI workflow that runs it.</p>
+  </section>
+
+  <section id="facts">
+    <h2>Facts</h2>
+    <h3>Site and build</h3>
+    <ul>
+      <li>A single page: <code>src/index.html</code> (591 lines) and <code>src/index.js</code> with 14 modules in <code>src/js/</code>; styles in Sass (<code>src/css/main.scss</code>, 26 partials). <cite><code>src/</code></cite></li>
+      <li>Build: <code>cross-env NODE_ENV=production webpack --mode production</code> into <code>dist/</code>. Webpack 4.41, node-sass 4.13, uglifyjs, optimize-css-assets, imagemin (mozjpeg, optipng). No tests: <code>"test": "echo \"Error: no test specified\" &amp;&amp; exit 1"</code>. <cite><code>package.json</code>, <code>webpack.config.js</code></cite></li>
+      <li>Lint is part of the build: eslint-loader and stylelint-webpack-plugin fail the build on an error or a warning. <cite><code>webpack.config.js</code></cite></li>
+      <li>The current build can still be reproduced: <code>yarn install --frozen-lockfile</code> and <code>yarn build</code> in a <code>node:12</code> container with <code>--platform linux/amd64</code> pass (2.1 MB in <code>dist/</code>). On arm64 the build fails on an imagemin binary: <code>rosetta error: failed to open elf at /lib64/ld-linux-x86-64.so.2</code>. <cite>trial build in Docker, 2026-12-14</cite></li>
+      <li>Locally: Node 26 and 22 (mise), no yarn, Docker 29.9, aarch64 host, Playwright Chromium in <code>~/.cache/ms-playwright</code>. <cite><code>mise ls</code>, <code>docker info</code>, <code>uname -m</code></cite></li>
+      <li><code>dist/</code> holds: <code>index.html</code>, <code>bundle.js</code> (338 kB), <code>main.css</code> (101 kB), <code>.htaccess</code>, <code>api/</code> (4 PHP files + <code>helpers/</code>), <code>img/</code> (31 files), <code>static/</code> (2 PDFs), <code>sitemap.xml</code>, <code>robots.txt</code>, <code>manifest.json</code>. Fonts and images referenced from CSS land in <code>dist/src/css/…</code> and <code>dist/src/img/…</code> because of <code>name: '[path][name].[ext]'</code> in file-loader. <cite>trial build output; <code>webpack.config.js</code></cite></li>
+      <li><code>.htaccess</code> redirects HTTP to HTTPS. <cite><code>src/.htaccess</code></cite></li>
+    </ul>
+    <h3>Page behaviour</h3>
+    <ul>
+      <li>The page sends data to hard-coded production URLs: <code>https://www.codeloop.eu/api/mail.php</code> (form), <code>s.php</code> (session), <code>t.php</code> (time spent in sections, every 5 s), <code>e.php</code> (clicks on <code>.js-clickable</code>). <cite><code>src/js/api.js</code>, <code>src/js/analitics.js</code></cite></li>
+      <li>Google Tag Manager (<code>UA-133236513-1</code>) is loaded from <code>googletagmanager.com</code> in <code>&lt;head&gt;</code>. <cite><code>src/index.html</code> lines 23-29</cite></li>
+      <li>Moving parts: two Swiper sliders (services; testimonials with <code>loop</code> and <code>autoplay</code>), moving dots in the banner, lazy-loaded images, smooth scrolling; the banner height is computed from <code>window.innerHeight</code>. <cite><code>src/js/slides.js</code>, <code>movingDots.js</code>, <code>layout.js</code></cite></li>
+      <li>Mobile menu breakpoint: 992 px. <cite><code>src/js/layout.js</code></cite></li>
+      <li>PHP files are copied into <code>dist/api/</code> unchanged by copy-webpack-plugin. <cite><code>webpack.config.js</code></cite></li>
+    </ul>
+    <h3>Repo</h3>
+    <ul>
+      <li>The repo is public, default branch <code>master</code>. No <code>.github/</code>. <cite><code>gh api repos/codeloopeu/codeloop-website</code></cite></li>
+      <li><code>src/api/helpers/.user.ini</code> and <code>src/db/changelog/liquibase.properties</code> are tracked in git and look like real database credentials (values not checked here). The <code>.githooks/pre-commit</code> hook blocks new commits of such files but does not remove existing ones. <cite><code>git ls-files</code>, <code>.githooks/pre-commit</code></cite></li>
+      <li>The bawiarenka repo is not reachable through <code>gh api</code> from this session (404), so its Dependabot config and workflows were not checked. <cite><code>gh api repos/codeloopeu/bawiarenka/contents</code></cite></li>
+    </ul>
+  </section>
+
+  <section id="out-of-scope">
+    <h2>Out of scope</h2>
+    <ul>
+      <li>The technology upgrade itself (separate spec).</li>
+      <li>Dependabot (separate spec). The CI workflow with the tests is part of this spec (<a href="#D12">D12</a>).</li>
+      <li>Automatic FTP deployment (separate spec).</li>
+      <li>Tests of the PHP backend and database writes: the tests only check what the page sends.</li>
+      <li>Removing the database credentials from git and rotating them (a separate matter, important before automatic deployment).</li>
+      <li>Changes to the site code, e.g. switching the API URLs to relative ones.</li>
+    </ul>
+  </section>
+
+  <section id="decisions">
+    <h2>Decision log</h2>
+
+    <spec-decision did="D1" round="1" from="Q1" topic="Tooling">
+      <p class="q">Which tool do we use for the tests and screenshots?</p>
+      <spec-option value="A" label="Playwright Test" recommended chosen>One tool for E2E tests and screenshot comparison (<code>toHaveScreenshot</code>), with network mocking and viewports. Actively developed.</spec-option>
+      <spec-option value="B" label="Cypress + a screenshot plugin">Convenient interactive mode, but screenshot comparison needs an external plugin, and Cypress itself is heavier.</spec-option>
+      <spec-option value="C" label="BackstopJS (screenshots only) + separate tests">A ready-made visual diff report, but page behaviour tests need a second tool.</spec-option>
+      <p class="why">One tool for E2E tests, network mocking and screenshot comparison.</p>
+    </spec-decision>
+
+    <spec-decision did="D2" round="1" from="Q2" topic="Tooling">
+      <p class="q">Where do the tests live relative to the current toolchain (Node 12, webpack 4)?</p>
+      <spec-option value="A" label="A separate e2e/ folder with its own package.json" recommended chosen>The tests run on a current Node independently of the site upgrade. They check the finished <code>dist/</code>, so they do not care what built it. After the upgrade they can move into the main <code>package.json</code>.</spec-option>
+      <spec-option value="B" label="In the main package.json right away">One <code>package.json</code>, but Node and some dependencies have to be upgraded first, i.e. part of the upgrade happens without the safety net.</spec-option>
+      <p class="why">The tests run on a current Node independently of the site toolchain and check the finished <code>dist/</code>, so they survive the whole upgrade unchanged.</p>
+    </spec-decision>
+
+    <spec-decision did="D3" round="1" from="Q3" topic="Build">
+      <p class="q">How do the tests get the built site?</p>
+      <spec-option value="A" label="A script builds dist/, the tests serve it" recommended chosen>One command (e.g. <code>e2e/run.sh</code>) runs the build, then the tests against a static server for <code>dist/</code>. Until the upgrade the build runs in a <code>node:12</code> (amd64) container, after it a plain <code>yarn build</code>. Tests exactly what goes to the server.</spec-option>
+      <spec-option value="B" label="Tests against webpack-dev-server">Simpler to start, but the dev server neither minifies nor copies files, so it does not see production build errors.</spec-option>
+      <spec-option value="C" label="Only a ready dist/, built by hand">The tests assume <code>dist/</code> exists. Least code, but easy to test a stale build.</spec-option>
+      <p class="why">The tests check the production <code>dist/</code>, i.e. what goes to the server. Before the upgrade the build runs in <code>node:12</code> (amd64).</p>
+    </spec-decision>
+
+    <spec-decision did="D4" round="1" from="Q4" topic="Scope">
+      <p class="q">What do the tests check besides screenshots?</p>
+      <spec-option value="A" label="Contents of dist/" recommended chosen>A snapshot of the file list in <code>dist/</code> (without sizes) and the presence of key files: <code>.htaccess</code>, <code>api/*.php</code>, <code>static/*.pdf</code>, <code>sitemap.xml</code>. Detects files lost after a change to webpack or copy-webpack-plugin.</spec-option>
+      <spec-option value="B" label="The page loads cleanly" recommended chosen>No console errors or unhandled exceptions, every local asset (CSS, JS, images, fonts) returns 200.</spec-option>
+      <spec-option value="C" label="Content and SEO" recommended chosen>A snapshot of the page text, title, meta (description, og:*, canonical) and the list of links. Detects lost content that a screenshot may not show.</spec-option>
+      <spec-option value="D" label="Interactions" recommended chosen>Mobile menu, the services and testimonial sliders, form validation, form submission with a mocked <code>mail.php</code> (success and error message), the cookie banner.</spec-option>
+      <spec-option value="E" label="Tracking" recommended chosen>The page sends <code>s.php</code>, <code>t.php</code> and <code>e.php</code> with the expected JSON shape (keys, not values). These calls feed the <code>bawiarenka_*</code>/<code>codeloop_*</code> views, so breaking them would be invisible on the page.</spec-option>
+      <p class="note">How do we simulate PHP?</p>
+      <p class="why">All five layers: files, clean load, content, interactions and tracking. The question in the note about simulating PHP was answered in round 2 (<a href="#D13">D13</a>).</p>
+    </spec-decision>
+
+    <spec-decision did="D5" round="1" from="Q5" topic="Network">
+      <p class="q">What about requests to the external network?</p>
+      <spec-option value="A" label="Block everything outside localhost, mock the API" recommended chosen>The tests write no junk into the production database, send no e-mails and do not depend on the internet. The mock returns success or an error depending on the test.</spec-option>
+      <spec-option value="B" label="Mock the API, let the rest through">GTM loads as in production, but the tests depend on the internet and can be flaky.</spec-option>
+      <p class="why">The tests do not write to the production database, send no e-mails and do not depend on the internet.</p>
+    </spec-decision>
+
+    <spec-decision did="D6" round="1" from="Q6" topic="Screenshots">
+      <p class="q">What do we compare in screenshots?</p>
+      <spec-option value="A" label="Each section separately" recommended chosen>Element screenshots (<code>#banner</code>, <code>#what-we-do</code>, <code>#how-we-do-it</code>, <code>#technologies</code>, <code>#about-us</code>, <code>#testimony</code>, <code>#contact</code>, footer). A diff points straight to the place, and a small change in one section does not break the rest.</spec-option>
+      <spec-option value="B" label="The whole page at once">One file per viewport, simple. But a 1 px shift at the top changes the whole image, so the cause is hard to find.</spec-option>
+      <spec-option value="C" label="Both">The full image plus sections. More baseline files to maintain.</spec-option>
+      <p class="why">A diff points straight to the section, and a change in one section does not break the others.</p>
+    </spec-decision>
+
+    <spec-decision did="D7" round="1" from="Q7" topic="Screenshots">
+      <p class="q">At which screen widths?</p>
+      <spec-option value="A" label="Desktop 1440 px" recommended chosen></spec-option>
+      <spec-option value="B" label="Phone 375 px" recommended chosen></spec-option>
+      <spec-option value="C" label="Tablet 768 px">Catches the layout between phone and desktop, but it is another set of baseline files.</spec-option>
+      <spec-option value="D" label="Mobile menu open (375 px)" recommended chosen>A separate screenshot of the expanded menu, because it is not visible otherwise.</spec-option>
+      <p class="why">Desktop, phone and the open mobile menu. Tablet skipped to keep the number of baseline files down.</p>
+    </spec-decision>
+
+    <spec-decision did="D8" round="1" from="Q8" topic="Screenshots">
+      <p class="q">Where are the screenshots and baseline files made?</p>
+      <spec-option value="A" label="In the official Playwright image in Docker" recommended chosen>Baselines always come from the same Linux, so they are the same locally and later in CI. Somewhat slower to run.</spec-option>
+      <spec-option value="B" label="Locally on the host">Faster, but baselines from one machine do not match another one or CI.</spec-option>
+      <p class="why">Baselines from one Linux match both locally and in CI.</p>
+    </spec-decision>
+
+    <spec-decision did="D9" round="1" from="Q9" topic="Screenshots" amended-by="D19">
+      <p class="q">How exactly must screenshots match?</p>
+      <spec-option value="A" label="Small tolerance" recommended chosen>E.g. <code>maxDiffPixelRatio: 0.001</code> (0.1% of pixels) per section. Ignores noise, catches shifts and lost styles.</spec-option>
+      <spec-option value="B" label="Pixel-perfect">Most sensitive, but every upgrade needs a manual review and baseline update.</spec-option>
+      <spec-option value="C" label="Larger tolerance (1%)">Fewer false alarms, but may let a small margin change through.</spec-option>
+      <p class="why">The tolerance ignores antialiasing noise after the Sass and autoprefixer upgrade, and catches shifts and lost styles.</p>
+    </spec-decision>
+
+    <spec-decision did="D10" round="1" from="Q10" topic="Screenshots" amended-by="D20">
+      <p class="q">How do we freeze the moving parts?</p>
+      <spec-option value="A" label="Disable animations and wait for images" recommended chosen>CSS animations disabled in Playwright, autoplay stopped, time frozen (<code>page.clock</code>), images forced to load before the screenshot. No changes to the site code.</spec-option>
+      <spec-option value="B" label="Mask the moving parts">The slider and dots covered with a rectangle. Simpler, but a change in those places goes undetected.</spec-option>
+      <p class="why">Stable screenshots without changing the site code, while the slider and dots are still compared.</p>
+    </spec-decision>
+
+    <spec-decision did="D11" round="1" from="Q11" topic="Process">
+      <p class="q">What does the check look like at every upgrade step?</p>
+      <spec-option value="A" label="Baselines from the current build, HTML report on a diff" recommended chosen>Baselines are made once, from the old build, and committed. Every upgrade step runs the same command. On a diff the Playwright report shows before, after and the difference. Baselines are updated only after a change is knowingly accepted.</spec-option>
+      <spec-option value="B" label="Compare with the previous step">Baselines overwritten after every successful step. Less noise, but small changes can add up unnoticed.</spec-option>
+      <p class="why">Every upgrade step is compared with the pre-upgrade build, so small changes do not add up. Baselines change only after a change is knowingly accepted.</p>
+    </spec-decision>
+
+    <spec-decision did="D12" round="1" from="Q12" topic="Process">
+      <p class="q">Should the tests run in GitHub Actions right away?</p>
+      <spec-option value="A" label="No, locally only; CI in the Dependabot spec" recommended>This spec stays small. The CI workflow is created together with Dependabot, because Dependabot needs it to check PRs.</spec-option>
+      <spec-option value="B" label="Yes, a simple workflow on PRs" chosen>The safety net works for every PR right away, but some CI decisions are made before the Dependabot spec.</spec-option>
+      <p class="why">The safety net works for every PR right away, including later Dependabot PRs. Workflow details were settled in round 2.</p>
+    </spec-decision>
+
+    <spec-decision did="D13" round="2" from="Q13" topic="Scope">
+      <p class="q">How do we treat PHP in the tests?</p>
+      <spec-option value="A" label="Browser mock only + php -l" recommended chosen>The mock as described, plus <code>php -l</code> on the PHP files in <code>dist/api/</code> (in a <code>php</code> container). A cheap proof that the files are in place and parse. No database and no e-mails.</spec-option>
+      <spec-option value="B" label="Browser mock only">Fewest moving parts. The contents of <code>dist/api/</code> are checked only by the file list snapshot.</spec-option>
+      <spec-option value="C" label="Real PHP + Postgres in Docker">A <code>php:apache</code> container serves <code>dist/</code>, Postgres with the schema from <code>changelog.xml</code>, and <code>mail()</code> goes to a trap. Also checks database writes, but it is a lot of infrastructure for testing code the upgrade does not change. The page calls the production URL anyway, so it would have to be redirected.</spec-option>
+      <p class="why">PHP is not executed: Playwright intercepts requests to <code>https://www.codeloop.eu/api/*.php</code> (<code>page.route</code>) and answers itself (e.g. <code>200</code> for a successful form, <code>500</code> for an error); the test checks what the page sent and how it reacted. <code>php -l</code> cheaply proves the PHP files survive the build and parse.</p>
+    </spec-decision>
+
+    <spec-decision did="D14" round="2" from="Q14" topic="CI">
+      <p class="q">When does the GitHub Actions workflow run?</p>
+      <spec-option value="A" label="On every PR and push to master" recommended chosen>PRs are checked before merge, and a push to <code>master</code> shows whether the main branch is green. The Playwright report is uploaded as an artifact when the tests fail.</spec-option>
+      <spec-option value="B" label="Only on PRs">Fewer runs, but a direct push to <code>master</code> is not checked.</spec-option>
+      <p class="why">PRs are checked before merge and the state of <code>master</code> stays visible. In CI the build runs in <code>node:12</code> (native amd64 on <code>ubuntu-latest</code>) and the tests in the same Playwright image as locally (<a href="#D8">D8</a>).</p>
+    </spec-decision>
+
+    <spec-decision did="D15" round="2" from="Q15" topic="CI">
+      <p class="q">Do we require green tests to merge?</p>
+      <spec-option value="A" label="Yes, a required status check" recommended chosen>Branch protection on <code>master</code> with the job required. The user sets it by hand in the repo settings; the implementation gives step-by-step instructions. Protects against merging a broken PR, including one from Dependabot.</spec-option>
+      <spec-option value="B" label="No, informational only">A red check is visible but does not block the merge.</spec-option>
+      <p class="why">A broken PR, including a Dependabot one, cannot be merged. The setting is changed by the user by hand, following the instructions from the implementation.</p>
+    </spec-decision>
+
+    <spec-decision did="D16" after-implementation="2026-12-14" topic="Build">
+      <p class="q">How does <code>e2e/run.sh</code> get the code into Docker and the results out?</p>
+      <p class="choice">A multi-stage <code>e2e/Dockerfile</code> built from the repo root: <code>site</code> (<code>node:12</code>, <code>yarn build</code>), <code>php-lint</code> and <code>tests</code> (Playwright image with <code>dist/</code> in <code>/site</code>). No bind mounts: the script runs the container, then copies <code>playwright-report</code>, <code>test-results</code> and the <code>*-snapshots</code> folders back with <code>docker cp</code>. <code>dist/</code> is served by a small Node script (<code>e2e/serve.js</code>) without extra dependencies.</p>
+      <p class="why">Bind mounts are not available in every Docker setup (in the implementation session <code>/workspace</code> was not shared with Docker), while <code>docker build</code> and <code>docker cp</code> work everywhere, including CI, and the build stage is cached.</p>
+    </spec-decision>
+
+    <spec-decision did="D17" after-implementation="2026-12-14" topic="Screenshots">
+      <p class="q">Which CPU architecture do the build and the tests run on?</p>
+      <p class="choice"><code>linux/amd64</code> for every stage, also on Apple Silicon (emulated).</p>
+      <p class="why">The old build only works on amd64 (imagemin binaries), and baselines made on amd64 match the <code>ubuntu-latest</code> runner exactly. A full local run takes about 2.5 minutes cold, under a minute with the cache.</p>
+    </spec-decision>
+
+    <spec-decision did="D18" after-implementation="2026-12-14" topic="Network">
+      <p class="q">Which third-party requests are answered by mocks instead of being blocked?</p>
+      <p class="choice">The site API (<code>www.codeloop.eu/api/*.php</code>, with CORS headers), <code>ipinfo.io</code> (a fixed fake location) and Google Fonts: Source Sans Pro (latin and latin-ext, 24 woff2 files, 492 kB) is committed in <code>e2e/fixtures/google-fonts/</code> and served for <code>fonts.googleapis.com</code> / <code>fonts.gstatic.com</code>. Everything else (Google Tag Manager, Google jsapi) is blocked.</p>
+      <p class="why">Without the fonts the screenshots would show a fallback font instead of what users see; without the <code>ipinfo.io</code> mock the session call waits for a 3 s timeout. The font is under the OFL, so it can be committed.</p>
+    </spec-decision>
+
+    <spec-decision did="D19" after-implementation="2026-12-14" topic="Screenshots" amends="D9">
+      <p class="q">How large may the colour difference of a single pixel be?</p>
+      <p class="choice"><code>threshold: 0.01</code> per pixel (Playwright default 0.2), together with <code>maxDiffPixelRatio: 0.001</code>.</p>
+      <p class="why">A check with the default and with 0.05 let a change of the main green from <code>rgb(48, 185, 82)</code> to <code>rgb(48, 175, 82)</code> through; with 0.01 it fails 8 screenshots, while a 1-unit rounding difference after a Sass upgrade still passes.</p>
+    </spec-decision>
+
+    <spec-decision did="D20" after-implementation="2026-12-14" topic="Screenshots" amends="D10">
+      <p class="q">How are the sliders frozen?</p>
+      <p class="choice">Through the Swiper instances: the testimonial autoplay is stopped and both sliders are moved back to their initial slides without animation. <code>page.clock</code> only sets a fixed start date; time is not paused.</p>
+      <p class="why">Pausing time would also stop the timers the page needs to finish loading, while stopping autoplay directly gives the same stable image without changing the site code.</p>
+    </spec-decision>
+
+    <spec-decision did="D21" after-implementation="2026-12-14" topic="Scope">
+      <p class="q">Which PHP version runs <code>php -l</code>?</p>
+      <p class="choice"><code>php:8.3-cli</code>.</p>
+      <p class="why">The server PHP version is not known from the repo; 8.3 is a current supported version, and a syntax check rarely depends on the minor version.</p>
+    </spec-decision>
+
+    <spec-decision did="D22" after-implementation="2026-12-14" topic="Scope">
+      <p class="q">Which checks run on which viewport?</p>
+      <p class="choice">Playwright projects <code>build</code> (contents of <code>dist/</code>), <code>desktop</code> and <code>phone</code>. The clean-load check and the section screenshots run on both viewports; content and SEO, tracking, the cookie banner, the sliders and the form run once on desktop; the mobile menu test and its screenshot (the whole viewport) only on the phone.</p>
+      <p class="why">Behaviour that does not depend on the screen width is checked once, so the suite stays fast and each failure shows up once.</p>
+    </spec-decision>
+
+    <spec-decision did="D23" after-implementation="2026-12-14" topic="CI">
+      <p class="q">What does the CI workflow look like?</p>
+      <p class="choice"><code>.github/workflows/e2e.yml</code>, workflow <code>E2E</code>, one job <code>e2e</code> on <code>ubuntu-latest</code> that runs <code>e2e/run.sh</code>; on failure it uploads <code>e2e/playwright-report</code> and <code>e2e/test-results</code> as the <code>playwright-report</code> artifact (14 days). Also <code>workflow_dispatch</code>, and a new push cancels the previous run on the same ref.</p>
+      <p class="why">CI runs exactly the local command, so a green local run means a green CI run. The job name <code>e2e</code> is the status check to require in the branch protection (<a href="#D15">D15</a>).</p>
+    </spec-decision>
+  </section>
+
+  <section id="prompt">
+    <h2>Prompt</h2>
+    <spec-prompt file=".agents/docs/specs/2026-12-14-regression-safety-net.html"></spec-prompt>
+  </section>
+
+</main>
+</body>
+</html>

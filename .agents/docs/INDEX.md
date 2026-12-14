@@ -4,3 +4,4 @@
 
 | Date | Title | Status | File |
 |------|-------|--------|------|
+| 2026-12-14 | Safety net before the upgrade: build output tests and screenshots | implemented | [2026-12-14-regression-safety-net.html](specs/2026-12-14-regression-safety-net.html) |

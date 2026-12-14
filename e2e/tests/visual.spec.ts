@@ -1,0 +1,31 @@
+import { test, expect, openSite, freezeSliders } from './fixtures';
+
+const sections = [
+  ['banner', '#banner'],
+  ['services', '#services'],
+  ['process', '#process'],
+  ['technologies', '#technologies'],
+  ['about', '#about'],
+  ['testimony', '#testimony'],
+  ['contact', '#form'],
+  ['footer', '#footer'],
+] as const;
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-01-01T10:00:00Z') });
+  await openSite(page);
+  await freezeSliders(page);
+});
+
+for (const [name, selector] of sections) {
+  test(`section ${name}`, async ({ page }) => {
+    await expect(page.locator(selector)).toHaveScreenshot(`${name}.png`);
+  });
+}
+
+test('mobile menu open', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone', 'mobile menu exists only on small screens');
+  await page.locator('#nav-menu-toggle').click();
+  await expect(page.locator('.c-nav__menu')).toHaveClass(/h-open/);
+  await expect(page).toHaveScreenshot('menu-open.png');
+});
