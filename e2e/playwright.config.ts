@@ -16,6 +16,16 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${port}`,
     trace: 'retain-on-failure',
+    // Same pixels on every CPU: no SIMD-specific Skia paths, no hinting, subpixel positioning or LCD text.
+    launchOptions: {
+      args: [
+        '--disable-skia-runtime-opts',
+        '--font-render-hinting=none',
+        '--disable-font-subpixel-positioning',
+        '--disable-lcd-text',
+        '--force-color-profile=srgb',
+      ],
+    },
   },
   webServer: {
     command: 'node serve.js',

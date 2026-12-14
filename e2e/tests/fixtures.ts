@@ -94,7 +94,11 @@ export const test = base.extend<Fixtures>({
 export async function openSite(page: Page) {
   await page.goto('/');
   await page.waitForLoadState('load');
-  await page.evaluate(() => document.fonts.ready);
+  // fonts.ready only covers faces that already started loading; load every declared face before screenshots.
+  await page.evaluate(async () => {
+    await Promise.all(Array.from(document.fonts, (face) => face.load()));
+    await document.fonts.ready;
+  });
   await page.waitForFunction(() => Array.from(document.images).every((img) => img.complete));
 }
 
