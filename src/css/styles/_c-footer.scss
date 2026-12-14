@@ -64,6 +64,7 @@
     margin-right: 1.5rem;
     margin-left: -0.5rem;
     font-size: 1.5rem;
+    line-height: 1;
     color: $col-gray;
     transition: 0.3s ease;
 
@@ -75,6 +76,13 @@
       color: $col-blue;
       text-decoration: none;
     }
+  }
+
+  // Former icon font glyphs: 1em high, baseline 64/1024 em above the bottom.
+  &__icon {
+    height: 1em;
+    vertical-align: -0.0625em;
+    fill: currentcolor;
   }
 
   @include media-breakpoint-down(lg) {

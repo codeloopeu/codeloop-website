@@ -7,13 +7,11 @@
 * JavaScript ES2015+
 * Sass
 * HTML5
-* jQuery 4
-* Bootstrap 5 (grid and utilities only)
-* Swiper 14
-* Vite
+* Vite (Lightning CSS for prefixes and minification)
 * ESLint and stylelint
-* PostCSS and autoprefixer
 * pnpm, Node 26
+
+No runtime libraries: plain DOM and `fetch`, an own grid (`src/css/styles/_grid.scss`) and an own scroll-snap slider (`src/js/slides.js`). Fonts are self-hosted in `src/css/fonts/`.
 
 ## Codestyle
 

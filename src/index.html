@@ -19,15 +19,6 @@
     <link rel="shortcut icon" href="./img/favicon-codeloop.ico"/>
     <link rel="apple-touch-icon" href="https://codeloop.eu/img/codeloop-apple-icon.png">
     <title>Codeloop.eu</title>
-    
-    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-133236513-1"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-
-        gtag('config', 'UA-133236513-1');
-    </script>
 </head>
 <body class="app">
     <div class="container-screen">
@@ -146,10 +137,10 @@
                         </ul>
                     </div>
     
-                    <div class="swiper swiper-services">
-                        <div class="swiper-scrollbar c-slide__scrollbar"></div>
-                        <div class="swiper-wrapper">
-                            <div class="c-slide swiper-slide">
+                    <div class="c-slider c-slider--services">
+                        <div class="c-slider__scrollbar c-slide__scrollbar"><div class="c-slider__scrollbar-drag"></div></div>
+                        <div class="c-slider__track">
+                            <div class="c-slide c-slider__slide">
                                 <div class="c-slide__row row">
                                     <h1 class="c-slide__title col-md-6">Modern technologies and best programming practices </h1>
                                     <p class="c-slide__description col-md-6">Our front-end and back-end developers build robust web and mobile applications 
@@ -178,7 +169,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="c-slide swiper-slide">
+                            <div class="c-slide c-slider__slide">
                                 <div class="c-slide__row row">
                                         <h1 class="c-slide__title col-md-6">Estimation, design, implementation and release</h1>
                                         <p class="c-slide__description col-md-6">We know how important it is to quickly move from having an idea of a product 
@@ -206,7 +197,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="c-slide swiper-slide">
+                            <div class="c-slide c-slider__slide">
                                 <div class="c-slide__row row">
                                     <h1 class="c-slide__title col-md-6">Your good old system fully operational in modern world</h1>
                                     <p class="c-slide__description col-md-6">We know apps often depend on external services and have to interact with them smoothly. 
@@ -224,7 +215,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="c-slide swiper-slide">
+                            <div class="c-slide c-slider__slide">
                                 <div class="c-slide__row row">
                                     <h1 class="c-slide__title col-md-6">Scale up your team with experienced developers</h1>
                                     <p class="c-slide__description col-md-6">Employing right specialists is a difficult and expensive process resulting in a long commitment. 
@@ -251,7 +242,7 @@
                 </section>
                 
                 <div class="l-bg">
-                    <img alt="background-loop" class="c-loop-bg l-loop-bg" data-src="img/c-loop-bg.jpg">
+                    <img alt="background-loop" class="c-loop-bg l-loop-bg" src="img/c-loop-bg.jpg" loading="lazy">
                 </div>
 
             </div>
@@ -312,8 +303,8 @@
                     <h2 class="c-subsection__title">Technologies we use</h2>
                     <div class="c-subsection__divider"></div>
                     <p class="c-subsection__description">We choose the best technology stack individually for each project. These are the technologies of our first choice, but if your project requires use of a different technology, it’s not a limitation for us.</p>
-                    <img class="c-subsection__img-full d-none d-md-block js-clickable" data-src="img/tech-list.jpg" alt="List of technologies" id="tech-list">
-                    <img class="c-subsection__img-full d-md-none js-clickable" data-src="img/tech-list-mobile.jpg" alt="List of technologies" id="tech-list-mobile">
+                    <img class="c-subsection__img-full d-none d-md-block js-clickable" src="img/tech-list.jpg" loading="lazy" alt="List of technologies" id="tech-list">
+                    <img class="c-subsection__img-full d-md-none js-clickable" src="img/tech-list-mobile.jpg" loading="lazy" alt="List of technologies" id="tech-list-mobile">
                     <p class="c-subsection__description c-subsection__description--secondary js-clickable" id="tech-list-more">... and more!</p>
                 </section>
 
@@ -341,9 +332,9 @@
                             </div>
                         </div>
                         
-                        <img class="c-about__mobile-foto d-block d-md-none" data-src="img/c-about__mobile-photo.jpg" alt="codeloop about bg">
+                        <img class="c-about__mobile-foto d-block d-md-none" src="img/c-about__mobile-photo.jpg" loading="lazy" alt="codeloop about bg">
                         <div class="c-about__bg">
-                            <img class="c-about__bg-img d-none d-md-block js-clickable" data-src="img/c-about__bg.jpg" id="about-bg" alt="codeloop about bg mobile">
+                            <img class="c-about__bg-img d-none d-md-block js-clickable" src="img/c-about__bg.jpg" loading="lazy" id="about-bg" alt="codeloop about bg mobile">
                         </div>
         
                         <div class="c-about__secondary">
@@ -372,9 +363,9 @@
                         <div class="c-subsection__divider c-subsection__divider--center"></div>
                     </div>
 
-                    <div class="swiper swiper-testimony">
-                        <div class="swiper-wrapper">
-                            <div class="c-testimony l-testimony swiper-slide">
+                    <div class="c-slider c-slider--testimony">
+                        <div class="c-slider__track">
+                            <div class="c-testimony l-testimony c-slider__slide">
                                 <div class="c-testimony__row row">
                                     <div class="c-testimony__logo col-7">
                                         <img class="c-testimony__logo-img c-testimony__logo-img--aurator" src="img/c-testimony__logo--aurator.png" alt="Aurator">
@@ -392,7 +383,7 @@
                                             We highly recommend them!</p>
                                 </div>
                             </div>
-                            <!-- <div class="c-testimony l-testimony swiper-slide d-none">
+                            <!-- <div class="c-testimony l-testimony c-slider__slide d-none">
                                 <div class="c-testimony__row row">
                                     <div class="c-testimony__logo col-6">
                                         <img class="c-testimony__logo-img c-testimony__logo-img--viacom" src="img/c-testimony__logo--viacom.png" alt="viacom">
@@ -408,7 +399,7 @@
                                     <p class="c-testimony__quote col-10">In the last couple of years we’ve worked with codeloop.eu on a couple of projects. Recently, thanks to their experience and commitment we delivered the new VOD app for MTV on time.</p>
                                 </div>
                             </div> -->
-                            <div class="c-testimony l-testimony swiper-slide">
+                            <div class="c-testimony l-testimony c-slider__slide">
                                 <div class="c-testimony__row row">
                                     <div class="c-testimony__logo col-5">
                                         <img class="c-testimony__logo-img c-testimony__logo-img--jz" src="img/c-testimony__logo--jz.png" alt="JŻ">
@@ -425,7 +416,7 @@
                                     <p class="c-testimony__quote col-10">They are a very reliable and motivated team with great designing and development skills. We are very happy with the final product and we sincerely recommend codeloop.eu.</p>
                                 </div>
                             </div>
-                            <div class="c-testimony l-testimony swiper-slide">
+                            <div class="c-testimony l-testimony c-slider__slide">
                                 <div class="c-testimony__row row">
                                     <div class="c-testimony__logo col-6">
                                         <img class="c-testimony__logo-img c-testimony__logo-img--agromas" src="img/agromas.png" alt="agro-mas">
@@ -442,7 +433,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="swiper-pagination d-xl-none"></div>
+                        <div class="c-slider__dots d-xl-none"></div>
                     </div>        
                 </section>
             </div>
@@ -451,7 +442,7 @@
         <div class="l-wave c-wave">
             <div class="container-fluid">
                 <div class="c-wave__top">
-                    <img class="c-wave__top-img" data-src="img/c-wave__top.jpg" alt="codeloop wave">
+                    <img class="c-wave__top-img" src="img/c-wave__top.jpg" loading="lazy" alt="codeloop wave">
                 </div>
                 <span class="c-dot c-dot--xl l-dot l-dot--bottom-1"></span>
                 <span class="c-dot c-dot--violet c-dot--xl l-dot l-dot--bottom-2"></span>
@@ -476,21 +467,21 @@
                                 
                                 <div class="c-form__group">
                                     <label class="c-form__label" for="contact-form-name">Your name</label>
-                                    <input type="text" class="c-form__input js-validate js-focusable" id="contact-form-name" data-validation="name">
+                                    <input type="text" class="c-form__input js-focusable" id="contact-form-name" placeholder=" " required minlength="2" maxlength="50">
                                     <div class="invalid-feedback" data-key="contact-form-name__invalid">
                                         Insert a valid name (2-40 characters)
                                     </div>
                                 </div>
                                 <div class="c-form__group">
                                     <label class="c-form__label" for="contact-form-email">Your e-mail address</label>
-                                    <input type="email" class="c-form__input js-validate js-focusable" id="contact-form-email" data-validation="email">
+                                    <input type="email" class="c-form__input js-focusable" id="contact-form-email" placeholder=" " required>
                                     <div class="invalid-feedback">
                                         Insert a valid e-mail address
                                     </div>
                                 </div>
                                 <div class="c-form__group">
                                     <label class="c-form__label" for="contact-form-message">Your message</label>
-                                    <textarea class="c-form__textarea js-validate js-focusable" name="message" id="contact-form-message" data-validation="msg"></textarea>
+                                    <textarea class="c-form__textarea js-focusable" name="message" id="contact-form-message" placeholder=" " maxlength="10000"></textarea>
                                     <div class="invalid-feedback">
                                         Insert your message here (max 10000 characters)
                                     </div>
@@ -498,13 +489,13 @@
                                 <div class="c-form__group">
                                     <label class="c-form__checkbox-label">I have read and agreed to <a class="c-form__link js-clickable" id="form-privacy-link" href="/static/privacy-policy.pdf" target="_blank">Privacy Policy</a>.
                                         <span class="invalid-feedback">*</span>
-                                        <input type="checkbox" class="c-form__checkbox-input js-validate js-focusable" id="form-checkbox" name="checkbox" data-validation="checkbox">
+                                        <input type="checkbox" class="c-form__checkbox-input js-focusable" id="form-checkbox" name="checkbox" required>
                                         <span class="c-form__checkbox"></span>
                                         <span class="c-form__checkbox c-form__checkbox--invalid invalid-feedback"></span>
                                     </label>
                                 </div>
 
-                                <a class="c-form__btn c-btn js-submitBtn js-sendMsg js-clickable" id="form-send-btn" role="button">Send message</a>
+                                <button type="submit" class="c-form__btn c-btn js-clickable" id="form-send-btn">Send message</button>
                                 <div class="c-form__msg-info c-form__msg-info--success js-msgSent">
                                     Message sent, thank you! We'll contact you within 48 hours.
                                 </div>
@@ -555,11 +546,11 @@
                 </div>
                 <div class="c-footer__secondary">
                     <div class="c-footer__social">
-                        <a class="c-footer__fa fa-facebook-official" id="footer-facebook" target="_blank" href="https://www.facebook.com/codeloop.eu/"></a>
-                        <a class="c-footer__fa fa-instagram" id="footer-instagram" target="_blank" href="https://www.instagram.com/codeloop.eu/"></a>
-                        <a class="c-footer__fa fa-twitter" id="footer-twitter" target="_blank" href="https://twitter.com/CodeloopEu"></a>
-                        <a class="c-footer__fa fa-github" id="footer-github" target="_blank" href="https://github.com/codeloopeu"></a>
-                        <a class="c-footer__fa c-footer__fa--last fa-linkedin-square" id="footer-linkedin" target="_blank" href="https://www.linkedin.com/company/codeloop-eu/about/"></a>
+                        <a class="c-footer__fa" id="footer-facebook" target="_blank" href="https://www.facebook.com/codeloop.eu/"><svg class="c-footer__icon" viewBox="0 0 878 1024" aria-hidden="true"><path transform="matrix(1 0 0 -1 0 960)" d="M829.143 899.657c26.857 0 48.571-21.714 48.571-48.571v-780.571c0-26.857-21.714-48.571-48.571-48.571h-223.429v340h113.714l17.143 132.571h-130.857v84.571c0 38.286 10.286 64 65.714 64l69.714 0.571v118.286c-12 1.714-53.714 5.143-101.714 5.143-101.143 0-170.857-61.714-170.857-174.857v-97.714h-114.286v-132.571h114.286v-340h-420c-26.857 0-48.571 21.714-48.571 48.571v780.571c0 26.857 21.714 48.571 48.571 48.571h780.571z"/></svg></a>
+                        <a class="c-footer__fa" id="footer-instagram" target="_blank" href="https://www.instagram.com/codeloop.eu/"><svg class="c-footer__icon" viewBox="0 0 878 1024" aria-hidden="true"><path transform="matrix(1 0 0 -1 0 960)" d="M585.143 460.8c0 80.571-65.714 146.286-146.286 146.286s-146.286-65.714-146.286-146.286 65.714-146.286 146.286-146.286 146.286 65.714 146.286 146.286zM664 460.8c0-124.571-100.571-225.143-225.143-225.143s-225.143 100.571-225.143 225.143 100.571 225.143 225.143 225.143 225.143-100.571 225.143-225.143zM725.714 695.086c0-29.143-23.429-52.571-52.571-52.571s-52.571 23.429-52.571 52.571 23.429 52.571 52.571 52.571 52.571-23.429 52.571-52.571zM438.857 820.8c-64 0-201.143 5.143-258.857-17.714-20-8-34.857-17.714-50.286-33.143s-25.143-30.286-33.143-50.286c-22.857-57.714-17.714-194.857-17.714-258.857s-5.143-201.143 17.714-258.857c8-20 17.714-34.857 33.143-50.286s30.286-25.143 50.286-33.143c57.714-22.857 194.857-17.714 258.857-17.714s201.143-5.143 258.857 17.714c20 8 34.857 17.714 50.286 33.143s25.143 30.286 33.143 50.286c22.857 57.714 17.714 194.857 17.714 258.857s5.143 201.143-17.714 258.857c-8 20-17.714 34.857-33.143 50.286s-30.286 25.143-50.286 33.143c-57.714 22.857-194.857 17.714-258.857 17.714zM877.714 460.8c0-60.571 0.571-120.571-2.857-181.143-3.429-70.286-19.429-132.571-70.857-184s-113.714-67.429-184-70.857c-60.571-3.429-120.571-2.857-181.143-2.857s-120.571-0.571-181.143 2.857c-70.286 3.429-132.571 19.429-184 70.857s-67.429 113.714-70.857 184c-3.429 60.571-2.857 120.571-2.857 181.143s-0.571 120.571 2.857 181.143c3.429 70.286 19.429 132.571 70.857 184s113.714 67.429 184 70.857c60.571 3.429 120.571 2.857 181.143 2.857s120.571 0.571 181.143-2.857c70.286-3.429 132.571-19.429 184-70.857s67.429-113.714 70.857-184c3.429-60.571 2.857-120.571 2.857-181.143z"/></svg></a>
+                        <a class="c-footer__fa" id="footer-twitter" target="_blank" href="https://twitter.com/CodeloopEu"><svg class="c-footer__icon" viewBox="0 0 951 1024" aria-hidden="true"><path transform="matrix(1 0 0 -1 0 960)" d="M925.714 739.657c-25.143-36.571-56.571-69.143-92.571-95.429 0.571-8 0.571-16 0.571-24 0-244-185.714-525.143-525.143-525.143-104.571 0-201.714 30.286-283.429 82.857 14.857-1.714 29.143-2.286 44.571-2.286 86.286 0 165.714 29.143 229.143 78.857-81.143 1.714-149.143 54.857-172.571 128 11.429-1.714 22.857-2.857 34.857-2.857 16.571 0 33.143 2.286 48.571 6.286-84.571 17.143-148 91.429-148 181.143v2.286c24.571-13.714 53.143-22.286 83.429-23.429-49.714 33.143-82.286 89.714-82.286 153.714 0 34.286 9.143 65.714 25.143 93.143 90.857-112 227.429-185.143 380.571-193.143-2.857 13.714-4.571 28-4.571 42.286 0 101.714 82.286 184.571 184.571 184.571 53.143 0 101.143-22.286 134.857-58.286 41.714 8 81.714 23.429 117.143 44.571-13.714-42.857-42.857-78.857-81.143-101.714 37.143 4 73.143 14.286 106.286 28.571z"/></svg></a>
+                        <a class="c-footer__fa" id="footer-github" target="_blank" href="https://github.com/codeloopeu"><svg class="c-footer__icon" viewBox="0 0 878 1024" aria-hidden="true"><path transform="matrix(1 0 0 -1 0 960)" d="M438.857 899.657c242.286 0 438.857-196.571 438.857-438.857 0-193.714-125.714-358.286-300-416.571-22.286-4-30.286 9.714-30.286 21.143 0 14.286 0.571 61.714 0.571 120.571 0 41.143-13.714 67.429-29.714 81.143 97.714 10.857 200.571 48 200.571 216.571 0 48-17.143 86.857-45.143 117.714 4.571 11.429 19.429 56-4.571 116.571-36.571 11.429-120.571-45.143-120.571-45.143-34.857 9.714-72.571 14.857-109.714 14.857s-74.857-5.143-109.714-14.857c0 0-84 56.571-120.571 45.143-24-60.571-9.143-105.143-4.571-116.571-28-30.857-45.143-69.714-45.143-117.714 0-168 102.286-205.714 200-216.571-12.571-11.429-24-30.857-28-58.857-25.143-11.429-89.143-30.857-127.429 36.571-24 41.714-67.429 45.143-67.429 45.143-42.857 0.571-2.857-26.857-2.857-26.857 28.571-13.143 48.571-64 48.571-64 25.714-78.286 148-52 148-52 0-36.571 0.571-70.857 0.571-81.714 0-11.429-8-25.143-30.286-21.143-174.286 58.286-300 222.857-300 416.571 0 242.286 196.571 438.857 438.857 438.857zM166.286 269.371c1.143 2.286-0.571 5.143-4 6.857-3.429 1.143-6.286 0.571-7.429-1.143-1.143-2.286 0.571-5.143 4-6.857 2.857-1.714 6.286-1.143 7.429 1.143zM184 249.943c2.286 1.714 1.714 5.714-1.143 9.143-2.857 2.857-6.857 4-9.143 1.714-2.286-1.714-1.714-5.714 1.143-9.143 2.857-2.857 6.857-4 9.143-1.714zM201.143 224.229c2.857 2.286 2.857 6.857 0 10.857-2.286 4-6.857 5.714-9.714 3.429-2.857-1.714-2.857-6.286 0-10.286s7.429-5.714 9.714-4zM225.143 200.229c2.286 2.286 1.143 7.429-2.286 10.857-4 4-9.143 4.571-11.429 1.714-2.857-2.286-1.714-7.429 2.286-10.857 4-4 9.143-4.571 11.429-1.714zM257.714 185.943c1.143 3.429-2.286 7.429-7.429 9.143-4.571 1.143-9.714-0.571-10.857-4s2.286-7.429 7.429-8.571c4.571-1.714 9.714 0 10.857 3.429zM293.714 183.086c0 4-4.571 6.857-9.714 6.286-5.143 0-9.143-2.857-9.143-6.286 0-4 4-6.857 9.714-6.286 5.143 0 9.143 2.857 9.143 6.286zM326.857 188.8c-0.571 3.429-5.143 5.714-10.286 5.143-5.143-1.143-8.571-4.571-8-8.571 0.571-3.429 5.143-5.714 10.286-4.571s8.571 4.571 8 8z"/></svg></a>
+                        <a class="c-footer__fa c-footer__fa--last" id="footer-linkedin" target="_blank" href="https://www.linkedin.com/company/codeloop-eu/about/"><svg class="c-footer__icon" viewBox="0 0 878 1024" aria-hidden="true"><path transform="matrix(1 0 0 -1 0 960)" d="M135.429 164.8h132v396.571h-132v-396.571zM276 683.657c-0.571 38.857-28.571 68.571-73.714 68.571s-74.857-29.714-74.857-68.571c0-37.714 28.571-68.571 73.143-68.571h0.571c46.286 0 74.857 30.857 74.857 68.571zM610.286 164.8h132v227.429c0 121.714-65.143 178.286-152 178.286-70.857 0-102.286-39.429-119.429-66.857h1.143v57.714h-132s1.714-37.143 0-396.571v0h132v221.714c0 11.429 0.571 23.429 4 32 9.714 23.429 31.429 48 68 48 47.429 0 66.286-36 66.286-89.714v-212zM877.714 735.086v-548.571c0-90.857-73.714-164.571-164.571-164.571h-548.571c-90.857 0-164.571 73.714-164.571 164.571v548.571c0 90.857 73.714 164.571 164.571 164.571h548.571c90.857 0 164.571-73.714 164.571-164.571z"/></svg></a>
                     </div>
                     <div class="c-footer__texts">
                         <p class="c-footer__company-data">Codeloop.eu</p>

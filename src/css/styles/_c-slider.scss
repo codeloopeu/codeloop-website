@@ -1,0 +1,95 @@
+// Slider on native scrolling with scroll snap (src/js/slides.js), laid out like the former Swiper sliders.
+.c-slider {
+  position: relative;
+  z-index: 1;
+  margin-right: auto;
+  margin-bottom: 2rem;
+  margin-left: auto;
+  overflow: hidden;
+
+  &__track {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  &__slide {
+    position: relative;
+    flex-shrink: 0;
+    width: 100%;
+    opacity: 1;
+    scroll-snap-align: start;
+
+    // Own layer per slide, as with Swiper; it keeps the text rendering the same.
+    transform: translateZ(0);
+    backface-visibility: hidden;
+
+    @include media-breakpoint-down(xl) {
+      opacity: 0.25;
+      transition: opacity 0.8s ease-in-out;
+    }
+
+    &--active {
+      opacity: 1;
+    }
+  }
+
+  &__scrollbar {
+    position: absolute;
+    left: 1%;
+    z-index: 50;
+    width: 98%;
+    height: 4px;
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+  }
+
+  &__scrollbar-drag {
+    height: 3px;
+    background: $col-light-blue;
+    border-radius: 10px;
+  }
+
+  &__dots {
+    position: absolute;
+    bottom: 8px;
+    left: 0;
+    z-index: 10;
+    width: 100%;
+    text-align: center;
+    will-change: transform;
+  }
+
+  &__dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin: 0 4px;
+    cursor: pointer;
+    background: #000;
+    border-radius: 50%;
+    opacity: 0.2;
+
+    &--active {
+      background: #007aff;
+      opacity: 1;
+    }
+  }
+
+  &--testimony {
+    margin: auto -1rem !important;
+
+    .c-slider__slide {
+      scroll-snap-align: center;
+    }
+  }
+}

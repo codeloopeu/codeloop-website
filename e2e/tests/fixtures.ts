@@ -1,5 +1,4 @@
 import { test as base, expect, type Page } from '@playwright/test';
-import fs from 'fs';
 import path from 'path';
 
 export { expect };
@@ -18,7 +17,6 @@ type Fixtures = {
   pageErrors: string[];
 };
 
-const fontsDir = path.join(__dirname, '..', 'fixtures', 'google-fonts');
 const cors = { 'Access-Control-Allow-Origin': '*' };
 const ipinfo = { ip: '192.0.2.1', city: 'Warsaw', region: 'Mazovia', country: 'PL', loc: '52.2298,21.0118', timezone: 'Europe/Warsaw' };
 
@@ -61,15 +59,6 @@ export const test = base.extend<Fixtures>({
       if (url.hostname === 'ipinfo.io') {
         return route.fulfill({ headers: cors, json: ipinfo });
       }
-      if (url.hostname === 'fonts.googleapis.com') {
-        return route.fulfill({ contentType: 'text/css', path: path.join(fontsDir, 'source-sans-pro.css') });
-      }
-      if (url.hostname === 'fonts.gstatic.com') {
-        const file = path.join(fontsDir, path.basename(url.pathname));
-        if (fs.existsSync(file)) {
-          return route.fulfill({ headers: cors, contentType: 'font/woff2', path: file });
-        }
-      }
       return route.abort('blockedbyclient');
     });
 
@@ -99,17 +88,7 @@ export async function openSite(page: Page) {
     await Promise.all(Array.from(document.fonts, (face) => face.load()));
     await document.fonts.ready;
   });
+  // Lazy images load only near the viewport; load them all so every section screenshot has its images.
+  await page.evaluate(() => document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((img) => { img.loading = 'eager'; }));
   await page.waitForFunction(() => Array.from(document.images).every((img) => img.complete));
-}
-
-// Stops the testimonial autoplay and puts both sliders back on their initial slides, without animation.
-export async function freezeSliders(page: Page) {
-  await page.evaluate(() => {
-    type SwiperEl = HTMLElement & { swiper: any };
-    const services = (document.querySelector('.swiper-services') as SwiperEl).swiper;
-    const testimony = (document.querySelector('.swiper-testimony') as SwiperEl).swiper;
-    testimony.autoplay.stop();
-    testimony.slideToLoop(1, 0, false);
-    services.slideTo(0, 0, false);
-  });
 }

@@ -13,16 +13,17 @@ export default defineConfig({
     }
   },
   css: {
+    // Lightning CSS adds vendor prefixes for the build target and minifies; no PostCSS.
+    transformer: 'lightningcss',
     preprocessorOptions: {
       scss: {
-        // Bootstrap still uses @import and global Sass functions; migrate together with Bootstrap 6.
-        silenceDeprecations: ['import', 'global-builtin', 'color-functions', 'if-function', 'slash-div']
+        // The SCSS still uses @import, global Sass functions and darken/lighten; migrate to @use separately.
+        silenceDeprecations: ['import', 'global-builtin', 'color-functions']
       }
     }
   },
   build: {
     outDir: '../dist',
-    cssMinify: 'esbuild',
     emptyOutDir: true
   },
   server: {
