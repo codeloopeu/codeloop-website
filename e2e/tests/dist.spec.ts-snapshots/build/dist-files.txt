@@ -11,7 +11,6 @@ api/s.php
 api/t.php
 assets/agile__even-line.png
 assets/c-nav__logo.png
-assets/font-awesome.svg
 assets/index.css
 assets/index.js
 img/agromas.png
