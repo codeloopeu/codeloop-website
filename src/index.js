@@ -1,5 +1,5 @@
 import { onReady } from 'js/dom';
-import { setMobileMenuFullscreen, toggleMobileMenu, hideMobileMenuForDesktop, hideMobileMenuOnClick, setupBanner, raiseInputLabel } from 'js/layout';
+import { toggleMobileMenu, hideMobileMenuForDesktop, hideMobileMenuOnClick, setupBanner, raiseInputLabel } from 'js/layout';
 import debounce from 'js/debounce';
 import { setActiveNavLinks, activateSlideOnClick, sendTrackingDataOnServiceSlideChange, sendTrackingDataOnTestimonySlideChange } from 'js/slides';
 import { sendMessage } from 'js/api';
@@ -12,7 +12,7 @@ onReady(() => {
   startAnalytics();
   toggleMobileMenu();
   hideMobileMenuOnClick();
-  setMobileMenuFullscreen();
+  hideMobileMenuForDesktop();
   setActiveNavLinks();
   activateSlideOnClick();
   sendMessage();
@@ -24,8 +24,6 @@ onReady(() => {
   sendTrackingDataOnTestimonySlideChange();
 
   window.addEventListener('resize', debounce(() => {
-    hideMobileMenuForDesktop();
-    setMobileMenuFullscreen();
     setupBanner();
   }, 50));
 });

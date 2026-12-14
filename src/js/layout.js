@@ -1,17 +1,6 @@
-import { $$, siblings, contentHeight, innerWidth, outerHeight } from 'js/dom';
+import { $$, siblings, innerWidth, outerHeight } from 'js/dom';
 
 const menuParts = () => $$('.c-nav__menu, .c-nav__menu-toggle');
-
-export function setMobileMenuFullscreen() {
-  const breakpoint = 992;
-  const menu = document.querySelector('.c-nav__menu');
-  if (window.innerWidth < breakpoint) {
-    const navbarHeight = contentHeight(document.querySelector('.c-nav'));
-    menu.style.height = `${window.innerHeight - navbarHeight}px`;
-  } else {
-    menu.style.height = '';
-  }
-}
 
 export function toggleMobileMenu() {
   $$('.c-nav__menu-toggle').forEach((toggle) => toggle.addEventListener('click', () => {
@@ -20,11 +9,12 @@ export function toggleMobileMenu() {
 }
 
 export function hideMobileMenuForDesktop() {
-  const breakpointDesktop = 992;
-  if (window.innerWidth >= breakpointDesktop) {
-    // for desktop widths reset state of mobile menu
-    menuParts().forEach((el) => el.classList.remove('h-open'));
-  }
+  // for desktop widths reset state of mobile menu
+  window.matchMedia('(min-width: 992px)').addEventListener('change', (event) => {
+    if (event.matches) {
+      menuParts().forEach((el) => el.classList.remove('h-open'));
+    }
+  });
 }
 
 export function hideMobileMenuOnClick() {
