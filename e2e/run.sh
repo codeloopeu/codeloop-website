@@ -12,7 +12,7 @@ docker build --platform linux/amd64 -f e2e/Dockerfile -t "$image" .
 
 docker rm -f "$container" >/dev/null 2>&1 || true
 status=0
-docker run --platform linux/amd64 --ipc=host --name "$container" "$image" npx playwright test "$@" || status=$?
+docker run --platform linux/amd64 --ipc=host --name "$container" "$image" pnpm exec playwright test "$@" || status=$?
 
 rm -rf e2e/playwright-report e2e/test-results
 docker cp "$container:/e2e/playwright-report" e2e/ >/dev/null 2>&1 || true

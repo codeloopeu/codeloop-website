@@ -18,10 +18,11 @@ RUN find /api -name '*.php' -print0 | xargs -0 -n1 php -l && touch /php-lint-ok
 
 FROM mcr.microsoft.com/playwright:v1.66.0-noble AS tests
 WORKDIR /e2e
-COPY e2e/package.json e2e/package-lock.json ./
-RUN npm ci
+RUN npm install -g pnpm@12.27.0
+COPY e2e/package.json e2e/pnpm-lock.yaml e2e/pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
 COPY --from=php-lint /php-lint-ok /tmp/php-lint-ok
 COPY --from=site /app/dist /site
 COPY e2e ./
 ENV SITE_DIR=/site CI=1
-CMD ["npx", "playwright", "test"]
+CMD ["pnpm", "exec", "playwright", "test"]
