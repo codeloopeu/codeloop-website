@@ -1,5 +1,6 @@
 import $ from 'jquery';
 import Swiper from 'swiper';
+import { Autoplay, Pagination, Scrollbar } from 'swiper/modules';
 import { sendTrackingDataOnSlideChange } from 'js/analitics';
 
 const linkClassArray = ['js-service', 'js-testimony'];
@@ -11,6 +12,7 @@ const serviceSlideIds = ['service-apps', 'service-product', 'service-migration',
 const testimonySlideIds = ['testimony-aurator', 'testimony-viacom', 'testimony-jz'];
 
 const swiperServices = new Swiper('.swiper-services', {
+  modules: [Scrollbar],
   speed: 800,
   spaceBetween: 10,
   resistanceRatio: 0,
@@ -21,10 +23,11 @@ const swiperServices = new Swiper('.swiper-services', {
 
 // eslint-disable-next-line
 const swiperTestimony = new Swiper('.swiper-testimony', {
+  modules: [Autoplay, Pagination],
   initialSlide: 1,
   speed: 800,
   spaceBetween: 10,
-  loop: true,
+  rewind: true,
   slidesPerView: 'auto',
   centeredSlides: true,
   slideToClickedSlide: true,
@@ -37,7 +40,6 @@ const swiperTestimony = new Swiper('.swiper-testimony', {
     delay: 5000,
     disableOnInteraction: true
   },
-  breakpointsInverse: true,
   breakpoints: {
     768: {
       autoplay: false
