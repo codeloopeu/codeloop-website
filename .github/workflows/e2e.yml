@@ -7,7 +7,6 @@ on:
       - main
   workflow_dispatch:
 
-# Pull requests cancel older runs; on main runs queue, so a deploy is never cut off halfway.
 concurrency:
   group: e2e-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -34,7 +33,6 @@ jobs:
       - name: Lint
         run: pnpm lint
 
-      # Builds the site in node:26, lints the PHP files and runs the Playwright tests in the same image as locally.
       - name: Build and test
         run: e2e/run.sh
 
@@ -48,7 +46,6 @@ jobs:
             e2e/test-results
           retention-days: 14
 
-      # Deploys the dist/ the tests just checked, only from main and only when everything above passed.
       - name: Extract the tested build
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: |
@@ -65,9 +62,7 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftps
           local-dir: ./dist/
-          # The FTP account home is the codeloop.eu domain directory
           server-dir: public_html/
-          # The server keeps the database password in api/.user.ini, so never overwrite or delete it.
           exclude: |
             **/.git*
             **/.git*/**
