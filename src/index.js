@@ -7,7 +7,6 @@ import smoothScrolling from 'js/smoothScrolling';
 import hideCookieInfoOnClick from 'js/cookieInfo';
 import dotsMovement from 'js/movingDots';
 import { startAnalytics } from 'js/analitics';
-import 'bootstrap';
 import 'css/main.scss';
 
 window.jQuery = $; window.$ = $;

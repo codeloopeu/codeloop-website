@@ -185,18 +185,12 @@ importers:
 
   .:
     dependencies:
-      '@primer/css':
-        specifier: 14.1.x
-        version: 14.1.0
       bootstrap:
         specifier: 4.4.x
         version: 4.4.1(jquery@3.5.0)(popper.js@1.16.0)
       jquery:
         specifier: 3.5.x
         version: 3.5.0
-      popper.js:
-        specifier: 1.16.x
-        version: 1.16.0
       swiper:
         specifier: 5.2.x
         version: 5.2.1
