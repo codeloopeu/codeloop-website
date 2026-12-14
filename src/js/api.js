@@ -1,61 +1,41 @@
-import $ from 'jquery';
+import { $$, post } from 'js/dom';
 import { validateForm, resetInputsValidation, showMsgSentInfo, showMsgNotSentInfo } from 'js/formValidation';
 import { hideMsgSentInfo } from 'js/layout';
 import { prepareTrackingData, prepareEventData, prepareSessionData } from 'js/trackingData';
 
+const ignoreFailure = () => {};
+
 export function sendMessage() {
-  $('.js-sendMsg').each((_, btn) => {
-    $(btn).click(() => {
-      const form = $(btn).parents('form');
-      hideMsgSentInfo(form);
+  $$('.js-sendMsg').forEach((btn) => btn.addEventListener('click', () => {
+    const form = btn.closest('form');
+    hideMsgSentInfo(form);
 
-      if (validateForm(form) === true) {
-        const name = $('#contact-form-name').val();
-        const email = $('#contact-form-email').val();
-        const msg = $('#contact-form-message').val();
-        const jsonObject = { name, email, body: msg };
+    if (validateForm(form) === true) {
+      const name = document.getElementById('contact-form-name').value;
+      const email = document.getElementById('contact-form-email').value;
+      const msg = document.getElementById('contact-form-message').value;
+      const jsonObject = { name, email, body: msg };
 
-        $.ajax({
-          type: 'POST',
-          url: 'https://www.codeloop.eu/api/mail.php',
-          data: JSON.stringify(jsonObject)
-        }).done(() => {
-          showMsgSentInfo(form);
-          resetInputsValidation(form);
-        }).fail(() => {
-          showMsgNotSentInfo(form);
-        });
-      }
-    });
-  });
+      post('https://www.codeloop.eu/api/mail.php', jsonObject).then(() => {
+        showMsgSentInfo(form);
+        resetInputsValidation(form);
+      }, () => {
+        showMsgNotSentInfo(form);
+      });
+    }
+  }));
 }
 
 export function sendTimers(sectionsStats) {
-  const jsonObject = prepareTrackingData(sectionsStats);
-
-  $.ajax({
-    type: 'POST',
-    url: 'https://www.codeloop.eu/api/t.php',
-    data: JSON.stringify(jsonObject)
-  });
+  post('https://www.codeloop.eu/api/t.php', prepareTrackingData(sectionsStats)).catch(ignoreFailure);
 }
 
 export function sendEvent(elementId, eventType) {
-  const jsonObject = prepareEventData(elementId, eventType);
-
-  $.ajax({
-    type: 'POST',
-    url: 'https://www.codeloop.eu/api/e.php',
-    data: JSON.stringify(jsonObject)
-  });
+  post('https://www.codeloop.eu/api/e.php', prepareEventData(elementId, eventType)).catch(ignoreFailure);
 }
 
 export function registerSession(userData) {
-  const jsonObjectPromise = prepareSessionData(userData);
-
-  jsonObjectPromise.done((jsonObject) => $.ajax({
-    type: 'POST',
-    url: 'https://www.codeloop.eu/api/s.php',
-    data: JSON.stringify(jsonObject)
-  }));
+  prepareSessionData(userData)
+    .then((jsonObject) => post('https://www.codeloop.eu/api/s.php', jsonObject))
+    .catch(ignoreFailure);
 }

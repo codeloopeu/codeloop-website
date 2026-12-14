@@ -1,43 +1,43 @@
-import $ from 'jquery';
+import { $$, siblings, contentHeight, innerWidth, outerHeight } from 'js/dom';
+
+const menuParts = () => $$('.c-nav__menu, .c-nav__menu-toggle');
 
 export function setMobileMenuFullscreen() {
   const breakpoint = 992;
+  const menu = document.querySelector('.c-nav__menu');
   if (window.innerWidth < breakpoint) {
-    const navbarHeight = $('.c-nav').height();
-    $('.c-nav__menu').css('height', window.innerHeight - navbarHeight);
+    const navbarHeight = contentHeight(document.querySelector('.c-nav'));
+    menu.style.height = `${window.innerHeight - navbarHeight}px`;
   } else {
-    $('.c-nav__menu').css('height', '');
+    menu.style.height = '';
   }
 }
 
 export function toggleMobileMenu() {
-  $('.c-nav__menu-toggle').click(() => {
-    $('.c-nav__menu').toggleClass('h-open');
-    $('.c-nav__menu-toggle').toggleClass('h-open');
-  });
+  $$('.c-nav__menu-toggle').forEach((toggle) => toggle.addEventListener('click', () => {
+    menuParts().forEach((el) => el.classList.toggle('h-open'));
+  }));
 }
 
 export function hideMobileMenuForDesktop() {
   const breakpointDesktop = 992;
   if (window.innerWidth >= breakpointDesktop) {
     // for desktop widths reset state of mobile menu
-    $('.c-nav__menu').removeClass('h-open');
-    $('.c-nav__menu-toggle').removeClass('h-open');
+    menuParts().forEach((el) => el.classList.remove('h-open'));
   }
 }
 
 export function hideMobileMenuOnClick() {
   // reset state of mobile menu after clicking link from mobile menu
-  $('.js-closeMenu').click(() => {
-    $('.c-nav__menu').removeClass('h-open');
-    $('.c-nav__menu-toggle').removeClass('h-open');
-  });
+  $$('.js-closeMenu').forEach((link) => link.addEventListener('click', () => {
+    menuParts().forEach((el) => el.classList.remove('h-open'));
+  }));
 }
 
 function setBannerHeight() {
   const windowHeight = window.innerHeight;
-  const windowWidth = $('.container-fluid').innerWidth();
-  const heroHeight = $('.c-banner__hero').outerHeight();
+  const windowWidth = innerWidth(document.querySelector('.container-fluid'));
+  const heroHeight = outerHeight(document.querySelector('.c-banner__hero'));
   const bannerHeightMin = heroHeight * 1.4 + 80 < 568 ? 568 : heroHeight * 1.4 + 80;
   const bannerHeightMax = 1440;
   let bannerHeight;
@@ -56,39 +56,43 @@ function setBannerHeight() {
     bannerHeight = bannerHeightMin;
   }
 
-  $('.c-banner').css('height', bannerHeight);
+  $$('.c-banner').forEach((banner) => {
+    banner.style.height = `${bannerHeight}px`;
+  });
   return bannerHeight;
 }
 
 function setDotsPositionWhenLoaded(bannerHeight, loopHeight) {
   const dotsPosition2 = 0.45 * bannerHeight < (0.6 - 0.35) * loopHeight + 0.2 * bannerHeight
     ? 0.45 * bannerHeight : (0.6 - 0.35) * loopHeight + 0.2 * bannerHeight;
-  $('.js-dots-2').css('top', dotsPosition2);
+  $$('.js-dots-2').forEach((dots) => {
+    dots.style.top = `${dotsPosition2}px`;
+  });
 }
 
 function setDotsPosition(bannerHeight) {
-  const heroHeight = $('.c-banner__hero').outerHeight();
+  const heroHeight = outerHeight(document.querySelector('.c-banner__hero'));
   const dotsPosition1 = 0.72 * bannerHeight > (0.08 + 0.05) * bannerHeight + heroHeight
     ? 0.72 * bannerHeight : (0.08 + 0.05) * bannerHeight + heroHeight;
-  $('.js-dots-1').css('bottom', dotsPosition1);
+  $$('.js-dots-1').forEach((dots) => {
+    dots.style.bottom = `${dotsPosition1}px`;
+  });
 
-  const loop = $('.c-loop-banner');
+  const loop = document.querySelector('.c-loop-banner');
 
-  if (loop[0].complete && loop[0].naturalWidth !== 0) {
-    setDotsPositionWhenLoaded(bannerHeight, loop.outerHeight());
+  if (loop.complete && loop.naturalWidth !== 0) {
+    setDotsPositionWhenLoaded(bannerHeight, outerHeight(loop));
   } else {
-    loop.on('load', () => {
-      setDotsPositionWhenLoaded(bannerHeight, loop.outerHeight());
-    })
-      .each(function triggerLoadEvent() {
-        if (this.complete) $(this).trigger('load');
-      });
+    loop.addEventListener('load', () => {
+      setDotsPositionWhenLoaded(bannerHeight, outerHeight(loop));
+    });
   }
 }
 
 function resetInitialStyling() {
-  const hero = $('.l-banner__hero');
-  hero.css('top', 'auto');
+  $$('.l-banner__hero').forEach((hero) => {
+    hero.style.top = 'auto';
+  });
 }
 
 export function setupBanner() {
@@ -98,44 +102,40 @@ export function setupBanner() {
 }
 
 export function hideMsgSentInfo(parentForm) {
-  const msgSentElements = parentForm.find('.js-msgSent');
-  msgSentElements.each((_, msgSentElement) => {
-    $(msgSentElement).removeClass('show');
-  });
-  const msgNotSentElements = parentForm.find('.js-msgNotSent');
-  msgNotSentElements.each((_, msgNotSentElement) => {
-    $(msgNotSentElement).removeClass('show');
-  });
+  $$('.js-msgSent, .js-msgNotSent', parentForm).forEach((info) => info.classList.remove('show'));
 }
 
 export function raiseInputLabel() {
-  const inputs = $('.js-validate');
-  inputs.each((_, input) => {
-    const label = $(input).siblings('.c-form__label');
+  $$('.js-validate').forEach((input) => {
+    const labels = siblings(input, '.c-form__label');
 
-    $(input).focus(() => {
-      label.addClass('c-form__label--raised');
-      label.css('color', 'rgb(62, 63, 58)');
-      if ($(input).is('textarea')) {
-        $(input).addClass('c-form__textarea--filled');
+    input.addEventListener('focus', () => {
+      labels.forEach((label) => {
+        label.classList.add('c-form__label--raised');
+        label.style.color = 'rgb(62, 63, 58)';
+      });
+      if (input.matches('textarea')) {
+        input.classList.add('c-form__textarea--filled');
       }
     });
 
-    $(input).focusout(() => {
-      label.css('color', 'rgb(62, 63, 58)');
-      if ($(input).val().length === 0) {
-        label.removeClass('c-form__label--raised');
-        $(input).removeClass('c-form__textarea--filled');
+    input.addEventListener('focusout', () => {
+      labels.forEach((label) => {
+        label.style.color = 'rgb(62, 63, 58)';
+      });
+      if (input.value.length === 0) {
+        labels.forEach((label) => label.classList.remove('c-form__label--raised'));
+        input.classList.remove('c-form__textarea--filled');
       }
     });
   });
 }
 
 export function loadLazyImgs() {
-  $('img').each((_, img) => {
-    if ($(img).attr('data-src') && !$(img).attr('data-loaded')) {
-      img.src = $(img).attr('data-src');
-      $(img).attr('data-loaded', 'true');
+  $$('img').forEach((img) => {
+    if (img.getAttribute('data-src') && !img.getAttribute('data-loaded')) {
+      img.src = img.getAttribute('data-src');
+      img.setAttribute('data-loaded', 'true');
     }
   });
 }

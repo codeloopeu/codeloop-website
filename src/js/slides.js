@@ -1,4 +1,4 @@
-import $ from 'jquery';
+import { $$ } from 'js/dom';
 import Swiper from 'swiper';
 import { Autoplay, Pagination, Scrollbar } from 'swiper/modules';
 import { sendTrackingDataOnSlideChange } from 'js/analitics';
@@ -48,9 +48,9 @@ const swiperTestimony = new Swiper('.swiper-testimony', {
 });
 
 function activateSlide(linkClass, swiperVar) {
-  $(`.${linkClass}`).each((_, link) => {
-    const linkedSlideId = $(link).attr('data-slide');
-    $(link).click(() => {
+  $$(`.${linkClass}`).forEach((link) => {
+    const linkedSlideId = link.getAttribute('data-slide');
+    link.addEventListener('click', () => {
       swiperVar.slideTo(linkedSlideId);
     });
   });
@@ -61,17 +61,17 @@ export function activateSlideOnClick() {
 }
 
 function setActiveNavLink(linkClass, swiperVar) {
-  $(`.${linkClass}`).each((_, link) => {
-    const linkedSlideId = parseInt($(link).attr('data-slide'), 10);
+  $$(`.${linkClass}`).forEach((link) => {
+    const linkedSlideId = parseInt(link.getAttribute('data-slide'), 10);
     const activeSlideId = parseInt(swiperVar.activeIndex, 10);
     if (linkedSlideId === activeSlideId) {
       const colorImgSrc = colorImgUrlArray[linkedSlideId];
-      $(link).addClass(activeLinkClass);
-      $(link).find(slideNavImgClass).attr('src', colorImgSrc);
+      link.classList.add(activeLinkClass);
+      $$(slideNavImgClass, link).forEach((img) => img.setAttribute('src', colorImgSrc));
     } else {
       const grayImgSrc = grayImgUrlArray[linkedSlideId];
-      $(link).removeClass(activeLinkClass);
-      $(link).find(slideNavImgClass).attr('src', grayImgSrc);
+      link.classList.remove(activeLinkClass);
+      $$(slideNavImgClass, link).forEach((img) => img.setAttribute('src', grayImgSrc));
     }
   });
 }

@@ -1,4 +1,4 @@
-import $ from 'jquery';
+import { onReady } from 'js/dom';
 import { setMobileMenuFullscreen, toggleMobileMenu, hideMobileMenuForDesktop, hideMobileMenuOnClick, setupBanner, raiseInputLabel, loadLazyImgs } from 'js/layout';
 import debounce from 'js/debounce';
 import { setActiveNavLinks, activateSlideOnClick, sendTrackingDataOnServiceSlideChange, sendTrackingDataOnTestimonySlideChange } from 'js/slides';
@@ -9,9 +9,7 @@ import dotsMovement from 'js/movingDots';
 import { startAnalytics } from 'js/analitics';
 import 'css/main.scss';
 
-window.jQuery = $; window.$ = $;
-
-$(window).ready(() => {
+onReady(() => {
   startAnalytics();
   toggleMobileMenu();
   hideMobileMenuOnClick();
@@ -28,7 +26,7 @@ $(window).ready(() => {
   sendTrackingDataOnTestimonySlideChange();
   loadLazyImgs();
 
-  $(window).on('resize', debounce(() => {
+  window.addEventListener('resize', debounce(() => {
     hideMobileMenuForDesktop();
     setMobileMenuFullscreen();
     setupBanner();
