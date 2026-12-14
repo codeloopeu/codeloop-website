@@ -11,16 +11,17 @@ function listFiles(dir: string): string[] {
   });
 }
 
+// Vite adds a content hash to the names in assets/ (index-D2tEe1qz.css); the snapshot keeps the names without it.
+const withoutHash = (file: string) => file.replace(/^(assets\/.+)-[A-Za-z0-9_-]{8}(\.\w+)$/, '$1$2');
+
 test('dist/ holds the same files', () => {
-  const files = listFiles(siteDir).sort();
+  const files = listFiles(siteDir).map(withoutHash).sort();
   expect(files.join('\n') + '\n').toMatchSnapshot('dist-files.txt');
 });
 
 test('dist/ holds the files the server needs', () => {
   const required = [
     'index.html',
-    'bundle.js',
-    'main.css',
     '.htaccess',
     'api/mail.php',
     'api/s.php',
@@ -37,4 +38,12 @@ test('dist/ holds the files the server needs', () => {
     expect(fs.existsSync(path.join(siteDir, file)), file).toBe(true);
   }
   expect(fs.readFileSync(path.join(siteDir, '.htaccess'), 'utf8')).toContain('RewriteCond %{HTTPS} !=on');
+
+  const html = fs.readFileSync(path.join(siteDir, 'index.html'), 'utf8');
+  const bundles = [...html.matchAll(/(?:src|href)="\/(assets\/[^"]+\.(?:js|css))"/g)].map((match) => match[1]);
+  expect(bundles.some((file) => file.endsWith('.js')), 'index.html loads a JS bundle').toBe(true);
+  expect(bundles.some((file) => file.endsWith('.css')), 'index.html loads a CSS bundle').toBe(true);
+  for (const file of bundles) {
+    expect(fs.existsSync(path.join(siteDir, file)), file).toBe(true);
+  }
 });

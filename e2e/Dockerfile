@@ -1,15 +1,16 @@
 # Builds the site, lints the PHP files and prepares the Playwright tests. Context: the repo root.
 # Run through e2e/run.sh. Everything is linux/amd64, so the screenshots match locally and in CI.
 
-# Until the upgrade the site builds only on Node 12.
-FROM node:12 AS site
+FROM node:26 AS site
 WORKDIR /app
-COPY package.json yarn.lock ./
-RUN yarn install --frozen-lockfile
-COPY .eslintrc .stylelintrc postcss.config.js webpack.config.js ./
+# Node 25+ ships without Corepack, so pnpm is installed explicitly (version from packageManager).
+RUN npm install -g pnpm@12.27.0
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
+COPY vite.config.js postcss.config.js ./
 COPY lib lib
 COPY src src
-RUN yarn build
+RUN pnpm build
 
 FROM php:8.3-cli AS php-lint
 COPY --from=site /app/dist/api /api

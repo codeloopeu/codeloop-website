@@ -58,7 +58,7 @@
     },
     {
       "rel": "stylesheet",
-      "href": "main.css"
+      "href": "/assets/index.css"
     }
   ],
   "anchors": [

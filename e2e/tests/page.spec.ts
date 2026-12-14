@@ -34,7 +34,8 @@ test('content and SEO tags stay the same', async ({ page }, testInfo) => {
     })),
     links: Array.from(document.querySelectorAll('link[rel]')).map((link) => ({
       rel: link.getAttribute('rel'),
-      href: link.getAttribute('href'),
+      // Vite adds a content hash to bundle names; keep the name without it.
+      href: (link.getAttribute('href') || '').replace(/^(\/assets\/.+)-[A-Za-z0-9_-]{8}(\.\w+)$/, '$1$2'),
     })),
     anchors: Array.from(document.querySelectorAll('a[href]')).map((a) => ({
       href: a.getAttribute('href'),
