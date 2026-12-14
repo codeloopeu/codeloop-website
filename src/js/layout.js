@@ -1,4 +1,4 @@
-import { $$, innerWidth, outerHeight } from 'js/dom';
+import { $$ } from 'js/dom';
 
 const menuParts = () => $$('.c-nav__menu, .c-nav__menu-toggle');
 
@@ -26,8 +26,8 @@ export function hideMobileMenuOnClick() {
 
 function setBannerHeight() {
   const windowHeight = window.innerHeight;
-  const windowWidth = innerWidth(document.querySelector('.container-fluid'));
-  const heroHeight = outerHeight(document.querySelector('.c-banner__hero'));
+  const windowWidth = document.querySelector('.container-fluid').clientWidth;
+  const heroHeight = document.querySelector('.c-banner__hero').getBoundingClientRect().height;
   const bannerHeightMin = heroHeight * 1.4 + 80 < 568 ? 568 : heroHeight * 1.4 + 80;
   const bannerHeightMax = 1440;
   let bannerHeight;
@@ -61,7 +61,7 @@ function setDotsPositionWhenLoaded(bannerHeight, loopHeight) {
 }
 
 function setDotsPosition(bannerHeight) {
-  const heroHeight = outerHeight(document.querySelector('.c-banner__hero'));
+  const heroHeight = document.querySelector('.c-banner__hero').getBoundingClientRect().height;
   const dotsPosition1 = 0.72 * bannerHeight > (0.08 + 0.05) * bannerHeight + heroHeight
     ? 0.72 * bannerHeight : (0.08 + 0.05) * bannerHeight + heroHeight;
   $$('.js-dots-1').forEach((dots) => {
@@ -71,10 +71,10 @@ function setDotsPosition(bannerHeight) {
   const loop = document.querySelector('.c-loop-banner');
 
   if (loop.complete && loop.naturalWidth !== 0) {
-    setDotsPositionWhenLoaded(bannerHeight, outerHeight(loop));
+    setDotsPositionWhenLoaded(bannerHeight, loop.getBoundingClientRect().height);
   } else {
     loop.addEventListener('load', () => {
-      setDotsPositionWhenLoaded(bannerHeight, outerHeight(loop));
+      setDotsPositionWhenLoaded(bannerHeight, loop.getBoundingClientRect().height);
     });
   }
 }

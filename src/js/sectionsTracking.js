@@ -1,4 +1,4 @@
-import { $$, contentHeight, pageTop } from 'js/dom';
+import { $$, pageTop } from 'js/dom';
 
 export const isTabActive = (() => {
   let tabActive = !document.hidden;
@@ -20,12 +20,12 @@ export const isTabActive = (() => {
 })();
 
 function isVisible(elem) {
-  const navbarHeight = contentHeight(document.querySelector('.c-nav'));
+  const navbarHeight = document.querySelector('.c-nav').clientHeight;
   const viewportTop = window.scrollY + navbarHeight;
   const viewportHeight = document.documentElement.clientHeight - navbarHeight;
   const viewportBottom = viewportTop + viewportHeight;
   const top = pageTop(elem);
-  const height = contentHeight(elem);
+  const height = elem.getBoundingClientRect().height;
   const bottom = top + height;
 
   return (top >= viewportTop && top < viewportBottom)
