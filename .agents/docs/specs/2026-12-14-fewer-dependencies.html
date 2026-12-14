@@ -12,7 +12,7 @@
 <body>
 <main>
 
-  <spec-header date="2026-12-14" status="decided">
+  <spec-header date="2026-12-14" status="implemented">
     <h1>Fewer dependencies: own code instead of libraries, small simplifications</h1>
     <p>Replace libraries the site uses only a little with a few lines of own code, and drop what no longer does anything, so there is less to update and a smaller page.</p>
   </spec-header>
@@ -148,11 +148,35 @@
       <p class="why">Less slider code and no autoplay exception in the testimonial tracking; dots and the services scrollbar stay.</p>
     </spec-decision>
 
-    <spec-decision did="D13" round="2" from="Q5" topic="Build">
+    <spec-decision did="D13" round="2" from="Q5" topic="Build" amended-by="D17">
       <p class="q">CSS processing without Swiper?</p>
       <spec-option value="A" label="Lightning CSS, drop autoprefixer and esbuild" recommended chosen>Vite's Lightning CSS adds prefixes from <code>browserslist</code> and minifies; without Swiper's <code>translateZ(0)</code> the reason for esbuild is gone. Three packages and <code>postcss.config.js</code> less.</spec-option>
       <spec-option value="B" label="Keep PostCSS and esbuild">No change in the build.</spec-option>
       <p class="why">Without Swiper the <code>translateZ(0)</code> problem is gone, so Lightning CSS can prefix and minify; three packages and <code>postcss.config.js</code> less.</p>
+    </spec-decision>
+
+    <spec-decision did="D14" after-implementation="2026-12-14" topic="Libraries">
+      <p class="q">How do the own grid and the jQuery replacement keep the existing code working?</p>
+      <p class="choice"><code>_grid.scss</code> keeps the <code>media-breakpoint-down/up</code> mixin names and their Bootstrap 5 meaning, so the 77 calls stay unchanged; it generates all 12 columns per breakpoint and only the <code>none</code>, <code>inline</code>, <code>inline-block</code> and <code>block</code> display classes. <code>src/js/dom.js</code> holds the helpers: <code>$$</code>, <code>siblings</code>, jQuery-equal <code>contentHeight</code>/<code>innerWidth</code>/<code>outerHeight</code>, <code>pageTop</code>, <code>onReady</code> and <code>post</code>, which sends the JSON string with the form-encoded content type like <code>$.ajax</code> did.</p>
+      <p class="why">The banner and menu heights depend on fractional sizes, and a JSON content type would make every API call a CORS preflight to <code>www.codeloop.eu</code>.</p>
+    </spec-decision>
+
+    <spec-decision did="D15" after-implementation="2026-12-14" topic="Libraries">
+      <p class="q">How is the own slider built and tested?</p>
+      <p class="choice">Classes <code>c-slider</code>, <code>__track</code>, <code>__slide</code> (<code>--active</code>), <code>__scrollbar</code>, <code>__dots</code>; the active slide changes on <code>scrollend</code> and on <code>slideTo</code>. Slides keep <code>transform: translateZ(0)</code> and <code>backface-visibility: hidden</code> as with Swiper. The tests check the active class instead of the Swiper API; <code>freezeSliders</code> is gone because nothing moves by itself.</p>
+      <p class="why">Without the layer per slide the phone services screenshot differed (<code>will-change: transform</code> was not enough); with it every screenshot stayed unchanged.</p>
+    </spec-decision>
+
+    <spec-decision did="D16" after-implementation="2026-12-14" topic="Assets">
+      <p class="q">Which font files and icons, and what about the test fixtures?</p>
+      <p class="choice">16 woff2 files: weights 400, 600, 700 and 900, normal and italic, latin and latin-ext, copied from the e2e fixtures into <code>src/css/fonts/</code> and declared in <code>_fonts.scss</code>. The Google Fonts mock and its fixtures were removed from the tests. The icons use the glyph paths of the old icon font. The <code>dist/</code> file list baseline changed for both (fonts in, icon font out); the screenshots did not.</p>
+      <p class="why">Weights 200 and 300 are not used; the same files as in the tests keep the rendering identical.</p>
+    </spec-decision>
+
+    <spec-decision did="D17" after-implementation="2026-12-14" topic="Build" amends="D13">
+      <p class="q">Which browsers does Lightning CSS add prefixes for?</p>
+      <p class="choice">Vite's build target (<code>css.transformer: 'lightningcss'</code> without own targets); the <code>browserslist</code> field in <code>package.json</code> was removed.</p>
+      <p class="why">Reading <code>browserslist</code> would need <code>lightningcss</code> and <code>browserslist</code> as direct dependencies; Vite's default target is close to <code>defaults</code>.</p>
     </spec-decision>
   </section>
 
